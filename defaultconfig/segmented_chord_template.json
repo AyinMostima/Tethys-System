@@ -1,0 +1,186 @@
+{
+  "input": {
+    "audio_dir": "./data",
+    "file_extension": ".wav"
+  },
+  "global": {
+    "device": "cpu",
+    "seed": 42,
+    "gain": 1.0,
+    "vadc": 5.0,
+    "sensitivity": -35.0,
+    "lat": 31.23,
+    "lon": 121.47,
+    "denoising": {
+      "enabled": false
+    },
+    "checkpoint_path": "segmented_chord_checkpoint.json",
+    "failed_files_checkpoint": "segmented_chord_failed.json",
+    "batch_size": 10,
+    "batch_output_format": "pkl"
+  },
+  "analyzer": {
+    "segmented": {
+      "enabled": true,
+      "_comment": "Segmented chord template. Segmented-only tuning lives under metric_overrides.chord.",
+      "compute": {
+        "full_record": true,
+        "per_segment": true
+      },
+      "segmentation": {
+        "method": "fixed_window",
+        "fixed_window_sec": 10.0,
+        "fixed_hop_sec": 10.0,
+        "min_segment_sec": 1.0,
+        "max_segments": 200
+      },
+      "segment_analyzers": {
+        "harmonic_topology": false,
+        "acoustic": false,
+        "eventfulness": false,
+        "chord": true
+      },
+      "metric_overrides": {
+        "chord": {
+          "_comment": "Only affects segmented chord metrics.",
+          "use_raw_for_hmm": false,
+          "stft": {
+            "n_fft": 4096,
+            "hop_length": 512,
+            "win_length": 2048,
+            "window": "hann",
+            "center": true
+          },
+          "chroma_backend": "librosa_chroma_stft",
+          "template": {
+            "harmonic_decay": 0.6,
+            "include_nonchord": false
+          },
+          "smoothing": {
+            "enabled": true,
+            "method": "median",
+            "window": 5,
+            "enable_gap_bridging": true
+          },
+          "pitch_tracking": {
+            "enabled": false,
+            "threshold_method": "otsu",
+            "threshold_value": 1.0
+          },
+          "hmm": {
+            "enabled": true,
+            "target_chord_duration_sec": 2.0,
+            "observation_method": "softmax",
+            "observation_temperature": 1.0,
+            "initial_distribution": "uniform",
+            "enable_diagnostics": false
+          },
+          "filtering": {
+            "enabled": false,
+            "highpass_cutoff": 100,
+            "filter_order": 4
+          },
+          "tuning": {
+            "reference_frequency": 440.0
+          },
+          "outputs": {
+            "include_matrices": false,
+            "include_details": false,
+            "include_summary": true,
+            "include_sequence": false
+          },
+          "compute_fourier_balance": false
+        }
+      },
+      "output": {
+        "include_summary": true,
+        "summary_method": "weighted"
+      }
+    },
+    "acoustic": {
+      "enabled": false
+    },
+    "yamnet": {
+      "enabled": false
+    },
+    "chord": {
+      "enabled": false,
+      "_comment": "Base chord config for inheritance. Keep disabled to avoid duplicate full-file chord analyzer output.",
+      "use_raw_for_hmm": false,
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 512,
+        "win_length": 2048,
+        "window": "hann",
+        "center": true
+      },
+      "template": {
+        "harmonic_decay": 0.6,
+        "include_nonchord": false
+      },
+      "smoothing": {
+        "enabled": true,
+        "method": "median",
+        "window": 5,
+        "enable_gap_bridging": true
+      },
+      "pitch_tracking": {
+        "enabled": false,
+        "threshold_method": "otsu",
+        "threshold_value": 1.0
+      },
+      "hmm": {
+        "enabled": true,
+        "target_chord_duration_sec": 10.0,
+        "observation_method": "softmax",
+        "observation_temperature": 1.0,
+        "initial_distribution": "uniform",
+        "enable_diagnostics": false
+      },
+      "filtering": {
+        "enabled": false,
+        "highpass_cutoff": 100,
+        "filter_order": 4
+      },
+      "tuning": {
+        "reference_frequency": 440.0
+      },
+      "outputs": {
+        "include_matrices": false,
+        "include_details": false,
+        "include_summary": true,
+        "include_sequence": false
+      },
+      "compute_fourier_balance": false
+    },
+    "birdnet": {
+      "enabled": false
+    },
+    "musical": {
+      "enabled": false
+    },
+    "dissonance": {
+      "enabled": false
+    },
+    "tempo": {
+      "enabled": false
+    },
+    "eventfulness": {
+      "enabled": false
+    },
+    "harmonic_topology": {
+      "enabled": false
+    },
+    "tonnetz": {
+      "enabled": false
+    }
+  },
+  "analysis": {
+    "sensitivity": {
+      "enabled": false
+    },
+    "collinearity": {
+      "enabled": false
+    }
+  }
+}

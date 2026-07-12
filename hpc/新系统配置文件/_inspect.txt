@@ -1,0 +1,301 @@
+=== Shape: 7920 rows x 230 cols ===
+
+variant_id: 33 unique values
+  BASELINE: 240 rows
+  V_log_gamma=50.0: 240 rows
+  V_centroid_window=50: 240 rows
+  V_hmm_transition_probability=0.9: 240 rows
+  V_hmm_transition_probability=0.5: 240 rows
+  V_sigma=30: 240 rows
+  V_sigma=15: 240 rows
+  V_highpass_cutoff=300: 240 rows
+  V_highpass_cutoff=150: 240 rows
+  V_self_transition_prob=0.95: 240 rows
+  V_harmonic_decay=0.8: 240 rows
+  V_harmonic_decay=0.6: 240 rows
+  V_confidence_threshold=0.3: 240 rows
+  V_confidence_threshold=0.1: 240 rows
+  V_min_confidence=0.5: 240 rows
+  V_min_confidence=0.3: 240 rows
+  V_log_gamma=10.0: 240 rows
+  V_nperseg=2048: 240 rows
+  V_min_distance_sec=0.2: 240 rows
+  V_min_distance_sec=0.1: 240 rows
+  V_height_scale=2.0: 240 rows
+  V_height_scale=1.0: 240 rows
+  V_norm=max: 240 rows
+  V_aggregation=frame_robust: 240 rows
+  V_aggregation=frame_mean: 240 rows
+  V_n_fft=8192: 240 rows
+  V_n_fft=4096: 240 rows
+  V_low=[0, 3000]: 240 rows
+  V_low=[0, 2000]: 240 rows
+  V_noverlap_ratio=0.75: 240 rows
+  V_noverlap_ratio=0.5: 240 rows
+  V_nperseg=4096: 240 rows
+  V_centroid_window=200: 240 rows
+
+audio_file: 240 unique
+  sample[0]: S4A16399_20250109_163000.wav
+  sample[-1]: S4A16399_20241222_160000.wav
+
+place: ['JH']
+level: [2]
+site_folder: ['JH20241220-2']
+
+_meta columns (4): ['_meta_timestamp', '_meta_compute_time_sec', '_meta_is_baseline', '_meta_overrides']
+_cfg columns (17): ['_cfg_nperseg', '_cfg_noverlap_ratio', '_cfg_low', '_cfg_n_fft', '_cfg_aggregation', '_cfg_norm', '_cfg_height_scale', '_cfg_min_distance_sec', '_cfg_log_gamma', '_cfg_min_confidence', '_cfg_confidence_threshold', '_cfg_harmonic_decay', '_cfg_self_transition_prob', '_cfg_highpass_cutoff', '_cfg_sigma', '_cfg_hmm_transition_probability', '_cfg_centroid_window']
+
+=== Override samples ===
+  BASELINE
+  {"analyzer.acoustic.spectrogram.nperseg": 2048}
+  {"analyzer.acoustic.spectrogram.nperseg": 4096}
+  {"analyzer.acoustic.spectrogram.noverlap_ratio": 0.5}
+  {"analyzer.acoustic.spectrogram.noverlap_ratio": 0.75}
+
+sensitivity_config: {"enabled": true, "method": "grid", "compute_ci": true, "output_dir": "output/sensitivity_results", "max_variants": 40, "indices": {"_comment": "Paper core metrics for stability tracking", "include_all": false, "include": ["NDSI", "ACI", "ADI", "BI", "Hf", "LEQf", "AnthroEnergy", "BioEnergy", "F12_1_raw", "F12_3_raw", "F12_4_raw", "F12_5_raw", "F12_1_norm", "F12_3_norm", "F12_4_norm", "F12_5_norm", "H_tonal_energy", "T_event_density", "T_n_events", "T_novelty_energy", "chord_entropy", "chord_tur
+
+=== Numeric metrics: 174 ===
+       duration_s        ZCR      MEANt       VARt      SKEWt      KURTt       LEQt       BGNt       SNRt        MED         Ht  ACTtFraction  ACTtCount   ACTtMean  EVNtFraction   EVNtMean  EVNtCount      MEANf       VARf      SKEWf
+count      7920.0  7920.0000  7920.0000  7920.0000  7920.0000  7920.0000  7920.0000  7920.0000  7920.0000  7920.0000  7920.0000     7920.0000  7920.0000  7920.0000     7920.0000  7920.0000  7920.0000  7920.0000  7920.0000  7920.0000
+mean         60.0   278.1897     0.0394     0.0495    -0.0129     3.2693    73.3841    -9.5532     0.9944     0.3444     0.9703        0.1677   629.0375     4.6404        0.1014     0.0430     2.3163     0.0009     0.0000    14.0045
+std           0.0   118.6135     0.0008     0.0329     0.0339     0.3539     2.4191     2.2546     0.2390     0.0922     0.0051        0.0278   104.1022     0.4452        0.0314     0.0070     0.4501     0.0004     0.0000     1.6850
+min          60.0   133.1333     0.0312     0.0071    -0.1241     2.3356    66.3974   -16.0661     0.2874     0.1573     0.9497        0.0000     0.0000     0.0000        0.0000     0.0000     0.0000     0.0003     0.0000     6.4444
+25%          60.0   206.3625     0.0394     0.0293    -0.0291     3.0874    71.8883   -11.1216     0.8731     0.2779     0.9681        0.1546   579.7500     4.4826        0.0843     0.0398     2.0339     0.0005     0.0000    12.4677
+50%          60.0   245.0167     0.0396     0.0410    -0.0088     3.2008    73.2941    -9.5780     0.9476     0.3320     0.9711        0.1648   618.0000     4.6079        0.0955     0.0416     2.3006     0.0007     0.0000    14.3651
+75%          60.0   312.0458     0.0396     0.0593     0.0113     3.3759    74.8467    -8.0658     1.0712     0.3951     0.9730        0.1783   668.7500     4.7752        0.1088     0.0436     2.5590     0.0011     0.0001    15.3362
+max          60.0   915.6167     0.0399     0.2512     0.0586     5.1678    81.0165    -2.5647     1.9789     0.7443     0.9823        0.2947  1105.0000     5.9696        0.2723     0.0793     3.5009     0.0032     0.0002    18.3996
+
+ALL NaN columns: ['all_detections']
+
+=== All columns ===
+    0. duration_s  (float64)
+    1. ZCR  (float64)
+    2. MEANt  (float64)
+    3. VARt  (float64)
+    4. SKEWt  (float64)
+    5. KURTt  (float64)
+    6. LEQt  (float64)
+    7. BGNt  (float64)
+    8. SNRt  (float64)
+    9. MED  (float64)
+   10. Ht  (float64)
+   11. ACTtFraction  (float64)
+   12. ACTtCount  (float64)
+   13. ACTtMean  (float64)
+   14. EVNtFraction  (float64)
+   15. EVNtMean  (float64)
+   16. EVNtCount  (float64)
+   17. MEANf  (float64)
+   18. VARf  (float64)
+   19. SKEWf  (float64)
+   20. KURTf  (float64)
+   21. NBPEAKS  (float64)
+   22. LEQf  (float64)
+   23. ENRf  (float64)
+   24. BGNf  (float64)
+   25. SNRf  (float64)
+   26. Hf  (float64)
+   27. EAS  (float64)
+   28. ECU  (float64)
+   29. ECV  (float64)
+   30. EPS  (float64)
+   31. EPS_KURT  (float64)
+   32. EPS_SKEW  (float64)
+   33. ACI  (float64)
+   34. NDSI  (float64)
+   35. rBA  (float64)
+   36. AnthroEnergy  (float64)
+   37. BioEnergy  (float64)
+   38. BI  (float64)
+   39. ROU  (float64)
+   40. ADI  (float64)
+   41. AEI  (float64)
+   42. LFC  (float64)
+   43. MFC  (float64)
+   44. HFC  (float64)
+   45. ACTspFract  (float64)
+   46. ACTspCount  (float64)
+   47. ACTspMean  (float64)
+   48. EVNspFract  (float64)
+   49. EVNspMean  (float64)
+   50. EVNspCount  (float64)
+   51. TFSD  (float64)
+   52. H_Havrda  (float64)
+   53. H_Renyi  (float64)
+   54. H_pairedShannon  (float64)
+   55. H_gamma  (float64)
+   56. H_GiniSimpson  (float64)
+   57. RAOQ  (float64)
+   58. AGI  (float64)
+   59. nROI  (float64)
+   60. aROI  (float64)
+   61. class_1  (object)
+   62. confidence_voice_1  (float64)
+   63. class_2  (object)
+   64. confidence_voice_2  (float64)
+   65. class_3  (object)
+   66. confidence_voice_3  (float64)
+   67. class_4  (object)
+   68. confidence_voice_4  (float64)
+   69. class_5  (object)
+   70. confidence_voice_5  (float64)
+   71. class_6  (object)
+   72. confidence_voice_6  (float64)
+   73. class_7  (object)
+   74. confidence_voice_7  (float64)
+   75. class_8  (object)
+   76. confidence_voice_8  (float64)
+   77. class_9  (object)
+   78. confidence_voice_9  (float64)
+   79. class_10  (object)
+   80. confidence_voice_10  (float64)
+   81. med_chord_len  (int64)
+   82. med_chordtime_len  (int64)
+   83. med_chord_root_pc_len  (int64)
+   84. med_chord_quality_len  (int64)
+   85. hmm_chord_len  (int64)
+   86. hmm_chordtime_len  (int64)
+   87. hmm_chord_root_pc_len  (int64)
+   88. hmm_chord_quality_len  (int64)
+   89. med_change_rate_hz  (float64)
+   90. med_harmonic_entropy  (float64)
+   91. med_dominant_chord  (object)
+   92. med_dominant_ratio  (float64)
+   93. med_overall_quality  (object)
+   94. hmm_change_rate_hz  (float64)
+   95. hmm_harmonic_entropy  (float64)
+   96. hmm_dominant_chord  (object)
+   97. hmm_dominant_ratio  (float64)
+   98. hmm_overall_quality  (object)
+   99. bird_1  (object)
+  100. confidence_1  (float64)
+  101. start_time_1  (float64)
+  102. end_time_1  (float64)
+  103. bird_2  (object)
+  104. confidence_2  (float64)
+  105. start_time_2  (float64)
+  106. end_time_2  (float64)
+  107. bird_3  (object)
+  108. confidence_3  (float64)
+  109. start_time_3  (float64)
+  110. end_time_3  (float64)
+  111. bird_4  (object)
+  112. confidence_4  (float64)
+  113. start_time_4  (float64)
+  114. end_time_4  (float64)
+  115. bird_5  (object)
+  116. confidence_5  (float64)
+  117. start_time_5  (float64)
+  118. end_time_5  (float64)
+  119. bird_6  (object)
+  120. confidence_6  (float64)
+  121. start_time_6  (float64)
+  122. end_time_6  (float64)
+  123. bird_7  (object)
+  124. confidence_7  (float64)
+  125. start_time_7  (float64)
+  126. end_time_7  (float64)
+  127. bird_8  (object)
+  128. confidence_8  (float64)
+  129. start_time_8  (float64)
+  130. end_time_8  (float64)
+  131. bird_9  (object)
+  132. confidence_9  (float64)
+  133. start_time_9  (float64)
+  134. end_time_9  (float64)
+  135. bird_10  (object)
+  136. confidence_10  (float64)
+  137. start_time_10  (float64)
+  138. end_time_10  (float64)
+  139. all_detections_len  (float64)
+  140. Key_len  (int64)
+  141. Onsets_len  (int64)
+  142. sensity_of_dissonance  (float64)
+  143. dissonance_over_time_len  (int64)
+  144. F12_1_raw  (float64)
+  145. F12_1_norm  (float64)
+  146. F12_3_raw  (float64)
+  147. F12_3_norm  (float64)
+  148. F12_4_raw  (float64)
+  149. F12_4_norm  (float64)
+  150. F12_5_raw  (float64)
+  151. F12_5_norm  (float64)
+  152. H_F5_norm  (float64)
+  153. H_F4_norm  (float64)
+  154. H_delta_norm  (float64)
+  155. pc_entropy_l1  (float64)
+  156. topK_mass  (float64)
+  157. spectral_flatness  (float64)
+  158. reliability_flag  (object)
+  159. reliability_score  (float64)
+  160. T_event_density  (float64)
+  161. T_n_events  (float64)
+  162. T_novelty_energy  (float64)
+  163. T_novelty_energy2  (float64)
+  164. T_env_std  (float64)
+  165. T_env_cv  (float64)
+  166. T_novelty_coverage  (float64)
+  167. T_silence_ratio  (float64)
+  168. T_effective_duration_sec  (float64)
+  169. file_path  (object)
+  170. tonnetz_num_frames  (float64)
+  171. tonnetz_med_dominant_key  (object)
+  172. tonnetz_med_harmonic_path_length  (float64)
+  173. tonnetz_med_centroid_stability  (float64)
+  174. tonnetz_med_tonal_area  (float64)
+  175. tonnetz_med_plr_P  (float64)
+  176. tonnetz_med_plr_L  (float64)
+  177. tonnetz_med_plr_R  (float64)
+  178. tonnetz_med_n_transformations  (float64)
+  179. tonnetz_hmm_dominant_key  (object)
+  180. tonnetz_hmm_harmonic_path_length  (float64)
+  181. tonnetz_hmm_centroid_stability  (float64)
+  182. tonnetz_hmm_tonal_area  (float64)
+  183. tonnetz_hmm_plr_P  (float64)
+  184. tonnetz_hmm_plr_L  (float64)
+  185. tonnetz_hmm_plr_R  (float64)
+  186. tonnetz_hmm_n_transformations  (float64)
+  187. tonnetz_weighted_path_length  (float64)
+  188. tonnetz_weighted_centroid_stability  (float64)
+  189. tonnetz_weighted_tonal_area  (float64)
+  190. tonnetz_signal_fifth_x  (float64)
+  191. tonnetz_signal_fifth_y  (float64)
+  192. tonnetz_signal_minor_x  (float64)
+  193. tonnetz_signal_minor_y  (float64)
+  194. tonnetz_signal_major_x  (float64)
+  195. tonnetz_signal_major_y  (float64)
+  196. tonnetz_signal_fifth_std  (float64)
+  197. tonnetz_signal_minor_std  (float64)
+  198. tonnetz_signal_major_std  (float64)
+  199. tonnetz_signal_complexity  (float64)
+  200. tonnetz_signal_trajectory_length  (float64)
+  201. variant_id  (object)
+  202. audio_file  (object)
+  203. _meta_timestamp  (object)
+  204. _meta_compute_time_sec  (float64)
+  205. _meta_is_baseline  (bool)
+  206. _meta_overrides  (object)
+  207. all_detections  (float64)
+  208. rejection_reason  (object)
+  209. _cfg_nperseg  (float64)
+  210. _cfg_noverlap_ratio  (float64)
+  211. _cfg_low  (object)
+  212. _cfg_n_fft  (float64)
+  213. _cfg_aggregation  (object)
+  214. _cfg_norm  (object)
+  215. _cfg_height_scale  (float64)
+  216. _cfg_min_distance_sec  (float64)
+  217. _cfg_log_gamma  (float64)
+  218. _cfg_min_confidence  (float64)
+  219. _cfg_confidence_threshold  (float64)
+  220. _cfg_harmonic_decay  (float64)
+  221. _cfg_self_transition_prob  (float64)
+  222. _cfg_highpass_cutoff  (float64)
+  223. _cfg_sigma  (float64)
+  224. _cfg_hmm_transition_probability  (float64)
+  225. _cfg_centroid_window  (float64)
+  226. place  (object)
+  227. level  (int64)
+  228. site_folder  (object)
+  229. sensitivity_config  (object)

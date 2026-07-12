@@ -1,0 +1,268 @@
+{
+  "app": {
+    "title": "Tethys OS",
+    "subtitle": "Soundscape Control v1.0"
+  },
+  "nav": {
+    "worldMap": "World Map",
+    "dashboard": "Dashboard",
+    "waveform": "Waveform",
+    "spectrogram": "Spectrogram",
+    "acousticIndices": "Acoustic Indices",
+    "species": "Species",
+    "events": "Sound Events",
+    "htMetrics": "H-T Metrics",
+    "globalSettings": "Global Settings",
+    "analyzerConfig": "Analyzer Config",
+    "sensitivity": "Sensitivity",
+    "sensitivityResults": "Sensitivity Results",
+    "presets": "Presets",
+    "batchProcess": "Batch Process",
+    "ioManager": "I/O Manager",
+    "results": "Results",
+    "comparison": "Comparison",
+    "analysisGroup": "ANALYSIS",
+    "configGroup": "CONFIGURATION",
+    "toolsGroup": "TOOLS",
+    "systemResources": "System Resources"
+  },
+  "analysis": {
+    "title": "Analysis",
+    "dashboard": "Dashboard",
+    "acousticIndices": "Acoustic Indices",
+    "species": "Species",
+    "htMetrics": "H-T Metrics"
+  },
+  "config": {
+    "title": "Configuration",
+    "globalSettings": "Global Settings",
+    "analyzerConfig": "Analyzer Config",
+    "sensitivity": "Sensitivity",
+    "presets": "Presets",
+    "tabs": {
+      "global": "Global",
+      "analyzers": "Analyzers",
+      "sensitivity": "Sensitivity",
+      "presets": "Presets"
+    }
+  },
+  "tools": {
+    "title": "Tools",
+    "batchProcess": "Batch Process"
+  },
+  "actions": {
+    "runAnalysis": "Run Analysis",
+    "viewResults": "View Results",
+    "export": "Export",
+    "addSite": "Add Site",
+    "refresh": "Refresh",
+    "save": "Save",
+    "reset": "Reset",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "delete": "Delete",
+    "browse": "Browse",
+    "validate": "Validate",
+    "addSource": "Add Source",
+    "play": "Play",
+    "pause": "Pause",
+    "stop": "Stop",
+    "regenerate": "Regenerate"
+  },
+  "project": {
+    "noProject": "No Project",
+    "selectProject": "Select Project",
+    "createProject": "Create Project",
+    "newProject": "New Project",
+    "projectName": "Project Name",
+    "audioDirectory": "Audio Source Directory (Optional)",
+    "projectLocation": "Project Root Path",
+    "outputDirectory": "Results Output Path (Optional)",
+    "locationHint": "Stores project metadata, presets, and session states.",
+    "outputHint": "Stores analysis results (Excel, PKL) and logs.",
+    "creating": "Creating...",
+    "noProjectsFound": "No projects found.",
+    "createFirstProject": "Create your first project",
+    "openProject": "Open Project",
+    "importProject": "Import Project",
+    "browseAndOpen": "Browse & Open..."
+  },
+  "site": {
+    "addNewSite": "Add New Site",
+    "siteName": "Site Name",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "files": "Files",
+    "status": "Status"
+  },
+  "stats": {
+    "files": "Files",
+    "jobs": "Jobs",
+    "status": "Status",
+    "sites": "Sites"
+  },
+  "status": {
+    "ready": "READY",
+    "pending": "PENDING",
+    "running": "Running",
+    "completed": "Completed",
+    "failed": "Failed",
+    "idle": "Idle",
+    "online": "ONLINE",
+    "offline": "OFFLINE"
+  },
+  "messages": {
+    "loading": "Loading...",
+    "noDataAvailable": "No data available",
+    "runAnalysisToSee": "Run analysis to see results",
+    "noProjectSelected": "No project selected",
+    "selectProjectFirst": "Please select a project first",
+    "analysisCompleted": "Analysis completed",
+    "analysisFailed": "Analysis failed",
+    "configSaved": "Configuration saved",
+    "resetToDefaults": "Reset to defaults",
+    "audioSources": "Audio Sources",
+    "noAudioSources": "No audio sources added",
+    "confirmDeleteSource": "Are you sure you want to remove this audio source?",
+    "selectSiteFirst": "Select a site to view audio files",
+    "selectFileFirst": "Select a file to view"
+  },
+  "map": {
+    "coordinates": "Coordinates",
+    "clickToAddSite": "Click on the map to add a new site"
+  },
+  "waveform": {
+    "title": "Waveform Visualization",
+    "subtitle": "Audio waveform analysis and playback",
+    "selectFile": "Select Audio File",
+    "noFiles": "No audio files found",
+    "loadingFiles": "Loading files...",
+    "loadingAudio": "Loading audio...",
+    "selectToView": "Select an audio file to view its waveform",
+    "audioInfo": "Audio Information",
+    "sampleRate": "Sample Rate",
+    "channels": "Channels",
+    "duration": "Duration",
+    "samples": "Samples"
+  },
+  "spectrogram": {
+    "title": "Spectrogram Analysis",
+    "subtitle": "Mel-spectrogram visualization with adjustable STFT parameters",
+    "audioFile": "Audio File",
+    "stftParams": "STFT Parameters",
+    "fftSize": "FFT Size",
+    "hopLength": "Hop Length",
+    "durationSec": "Duration (sec)",
+    "resolution": "Resolution",
+    "freqResolution": "Freq Resolution",
+    "timeResolution": "Time Resolution",
+    "melSpectrogram": "Mel-Spectrogram",
+    "generating": "Generating spectrogram...",
+    "selectToGenerate": "Select an audio file to generate spectrogram",
+    "adjustParams": "Adjust STFT parameters for different time-frequency resolutions",
+    "powerDb": "Power (dB)"
+  },
+  "events": {
+    "title": "Sound Events",
+    "subtitle": "Detected sound events and their temporal distribution",
+    "eventTimeline": "Event Timeline",
+    "eventTypes": "Event Types",
+    "noEvents": "No events detected",
+    "confidence": "Confidence",
+    "timestamp": "Timestamp",
+    "category": "Category"
+  },
+  "comparison": {
+    "title": "Site Comparison",
+    "subtitle": "Compare analysis results across multiple sites",
+    "selectSites": "Select Sites to Compare",
+    "selectMetrics": "Select Metrics",
+    "noSitesSelected": "Select sites to compare",
+    "primarySite": "Primary Site",
+    "compareTo": "Compare To"
+  },
+  "batch": {
+    "title": "Batch Processing",
+    "subtitle": "Manage and monitor analysis job queue",
+    "startBatch": "Start Batch",
+    "jobQueue": "Job Queue",
+    "processingLog": "Processing Log",
+    "noJobsInQueue": "No jobs in queue",
+    "clickStartToBegin": "Click 'Start Batch' to begin processing"
+  },
+  "acoustic": {
+    "title": "Acoustic Indices",
+    "subtitle": "Soundscape-level acoustic metrics from MAAD analysis",
+    "temporalDistribution": "Temporal Distribution",
+    "fileLevelResults": "File-Level Results",
+    "temporalIndices": "Temporal Indices",
+    "spectralIndices": "Spectral Indices",
+    "bioacousticIndices": "Bioacoustic Indices"
+  },
+  "species": {
+    "title": "Species Recognition",
+    "subtitle": "Detected species from ML analysis",
+    "birdnet": "BirdNET Detection",
+    "yamnet": "YAMNet Classification",
+    "detectedSpecies": "Detected Species",
+    "confidenceThreshold": "Confidence Threshold"
+  },
+  "audit": {
+    "title": "Command & Audit",
+    "selectedSite": "Selected Site",
+    "activeProfile": "Active Profile",
+    "dataVolume": "Data Volume",
+    "lastAnalysis": "Last Analysis"
+  },
+  "checks": {
+    "title": "System Readiness",
+    "pathValidation": "Path Validation",
+    "configVerification": "Config Verification",
+    "hardwareStatus": "Hardware Status",
+    "systemResources": "System Resources"
+  },
+  "adjustments": {
+    "title": "Quick Adjustments",
+    "denoising": "Denoising",
+    "batchSize": "Batch Size",
+    "profile": "Profile"
+  },
+  "execution": {
+    "title": "Mission Execution",
+    "runAnalysis": "Run Analysis",
+    "readiness": {
+      "ready": "READY",
+      "waiting": "WAITING",
+      "notReady": "NOT READY",
+      "validating": "VALIDATING"
+    }
+  },
+  "htMetrics": {
+    "title": "H-T Metrics",
+    "subtitle": "Harmonic-Temporal analysis results",
+    "harmonicMetrics": "Harmonic (H) Metrics",
+    "temporalMetrics": "Temporal (T) Metrics",
+    "htScatter": "H-T Scatter Plot",
+    "correlationMatrix": "Correlation Matrix"
+  },
+  "sensitivity": {
+    "title": "Sensitivity Analysis",
+    "subtitle": "Parameter sensitivity and optimization",
+    "methods": "Analysis Methods",
+    "parameters": "Parameters",
+    "scenarios": "Scenarios",
+    "results": "Results",
+    "gridSearch": "Grid Search",
+    "bayesian": "Bayesian Optimization",
+    "morris": "Morris Screening",
+    "sobol": "Sobol Indices"
+  },
+  "results": {
+    "title": "Analysis Results",
+    "subtitle": "Browse and export analysis outputs",
+    "outputFiles": "Output Files",
+    "runHistory": "Run History",
+    "exportOptions": "Export Options"
+  }
+}

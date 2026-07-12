@@ -1,0 +1,200 @@
+{
+  "_meta": {
+    "name": "Audio Research",
+    "description": "General audio analysis with musical features. Suitable for music/audio signal processing research.",
+    "version": "1.0.0",
+    "use_case": "Audio signal analysis, MIR research, musical feature extraction"
+  },
+  "input": {
+    "audio_dir": "./data/origin/Data/",
+    "file_extension": ".wav"
+  },
+  "global": {
+    "device": "cpu",
+    "gain": 42,
+    "vadc": 2,
+    "sensitivity": -35.0,
+    "lat": 31.2304,
+    "lon": 121.4737,
+    "denoising": {
+      "enabled": false
+    },
+    "checkpoint_path": "tethys_checkpoint.json",
+    "failed_files_checkpoint": "tethys_failed_files.json",
+    "batch_size": 200,
+    "batch_output_format": "pkl"
+  },
+  "analyzer": {
+    "chroma": {
+      "backend": "librosa_chroma_stft",
+      "n_fft": 4096,
+      "hop_length": 2048,
+      "window": "hann",
+      "center": true,
+      "f_ref": 440.0,
+      "norm": null
+    },
+    "acoustic": {
+      "enabled": true,
+      "include_per_bin_indices": false,
+      "temporal": {
+        "db_threshold": 3,
+        "reject_duration": 0.01
+      },
+      "spectrogram": {
+        "window": "hann",
+        "nperseg": 1024,
+        "noverlap_ratio": 0.5
+      },
+      "frequency_limits": {
+        "low": [0, 1500],
+        "mid": [1500, 8000],
+        "high": [8000, 20000]
+      },
+      "mask": {
+        "param1": 6,
+        "param2": 0.5
+      },
+      "r_compatible": "soundecology",
+      "verbose": false
+    },
+    "yamnet": {
+      "enabled": true,
+      "include_top_classes": true,
+      "include_all_scores": false,
+      "include_embeddings": false,
+      "parameters": {
+        "top_k": 5,
+        "confidence_threshold": 0.1,
+        "max_segments": 100
+      }
+    },
+    "chord": {
+      "enabled": true,
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 2048,
+        "win_length": 4096,
+        "window": "hann",
+        "center": true
+      },
+      "filtering": {
+        "enabled": false,
+        "highpass_cutoff": 100,
+        "lowpass_cutoff": 10000,
+        "filter_order": 4
+      },
+      "tuning": {
+        "reference_frequency": 440.0
+      },
+      "template": {
+        "harmonic_decay": 0.9,
+        "include_nonchord": false
+      },
+      "hmm": {
+        "enabled": true,
+        "self_transition_prob": 0.99,
+        "observation_method": "softmax",
+        "observation_temperature": 1.0,
+        "initial_distribution": "uniform"
+      },
+      "compute_fourier_balance": false
+    },
+    "birdnet": {
+      "enabled": false
+    },
+    "musical": {
+      "enabled": true,
+      "include_key": true,
+      "include_tempo": true,
+      "include_onsets": true,
+      "parameters": {
+        "fps_tempo": 100,
+        "fps_onset": 100,
+        "onset_peak_threshold": 0.5,
+        "onset_pre_avg": 0.1,
+        "onset_post_avg": 0.1
+      }
+    },
+    "dissonance": {
+      "enabled": true,
+      "fft": {
+        "hop_length": 2048,
+        "n_fft": 4096
+      },
+      "dissonance_function": {
+        "sigma": 15,
+        "peak_frequency": 33
+      },
+      "peak_detection": {
+        "threshold_ratio": 0.1,
+        "delta_ratio": 0.5,
+        "pre_max": 10,
+        "post_max": 10,
+        "pre_avg": 10,
+        "post_avg": 10,
+        "wait": 5
+      },
+      "analysis": {
+        "include_time_series": false,
+        "include_statistics": true,
+        "normalize_output": true
+      }
+    },
+    "tempo": {
+      "enabled": false,
+      "_comment": "Disabled to reduce output size - use musical analyzer for tempo instead"
+    },
+    "eventfulness": {
+      "enabled": true,
+      "novelty": {
+        "stft": {
+          "n_fft": 2048,
+          "hop_length": 256,
+          "window": "hann",
+          "center": false
+        },
+        "power": 2.0,
+        "log_gamma": 10.0,
+        "smooth_frames": 3,
+        "normalize": true
+      },
+      "peaks": {
+        "height_method": "mean",
+        "height_fixed": null,
+        "height_scale": 1.0,
+        "min_distance_sec": 0.1,
+        "prominence": null
+      }
+    },
+    "harmonic_topology": {
+      "enabled": true,
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 2048,
+        "window": "hann",
+        "center": false
+      },
+      "pcset": {
+        "f_ref": 440.0,
+        "f_min": 55.0,
+        "f_max": null,
+        "rounding": "nearest"
+      },
+      "chroma": {
+        "power": 2.0,
+        "log_gamma": null
+      },
+      "aggregation": "global_sum",
+      "norm": "max",
+      "semitone_shift": 0,
+      "h_delta_zscore": false,
+      "balances": [1, 2, 3, 4, 5, 6],
+      "output": {
+        "include_raw": true,
+        "include_normalized": true,
+        "include_h_metrics": true
+      }
+    }
+  }
+}

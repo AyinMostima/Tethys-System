@@ -1,0 +1,169 @@
+{
+  "_meta": {
+    "name": "H-T Validation",
+    "description": "Configuration for validating H (Harmonic Topology) and T (Temporal Eventfulness) metrics. Includes all H-family (F12_1-6) and T-family robustness variants.",
+    "version": "1.0.0",
+    "use_case": "Metric validation, orthogonality testing, robustness verification"
+  },
+  "input": {
+    "audio_dir": "./data/origin/Data/",
+    "file_extension": ".wav"
+  },
+  "global": {
+    "device": "cpu",
+    "gain": 42,
+    "vadc": 2,
+    "sensitivity": -35.0,
+    "lat": 31.2304,
+    "lon": 121.4737,
+    "denoising": {
+      "enabled": false
+    },
+    "checkpoint_path": "tethys_checkpoint.json",
+    "failed_files_checkpoint": "tethys_failed_files.json",
+    "batch_size": 200,
+    "batch_output_format": "pkl"
+  },
+  "analyzer": {
+    "chroma": {
+      "backend": "librosa_chroma_stft",
+      "n_fft": 4096,
+      "hop_length": 2048,
+      "window": "hann",
+      "center": true,
+      "f_ref": 440.0,
+      "norm": null
+    },
+    "acoustic": {
+      "enabled": true,
+      "include_per_bin_indices": false,
+      "temporal": {
+        "db_threshold": 3,
+        "reject_duration": 0.01
+      },
+      "spectrogram": {
+        "window": "hann",
+        "nperseg": 1024,
+        "noverlap_ratio": 0.5
+      },
+      "frequency_limits": {
+        "low": [0, 1500],
+        "mid": [1500, 8000],
+        "high": [8000, 20000]
+      },
+      "mask": {
+        "param1": 6,
+        "param2": 0.5
+      },
+      "r_compatible": "soundecology",
+      "verbose": false
+    },
+    "yamnet": {
+      "enabled": false
+    },
+    "chord": {
+      "enabled": false
+    },
+    "birdnet": {
+      "enabled": false
+    },
+    "musical": {
+      "enabled": false
+    },
+    "dissonance": {
+      "enabled": true,
+      "fft": {
+        "hop_length": 2048,
+        "n_fft": 4096
+      },
+      "dissonance_function": {
+        "sigma": 15,
+        "peak_frequency": 33
+      },
+      "peak_detection": {
+        "threshold_ratio": 0.1,
+        "delta_ratio": 0.5,
+        "pre_max": 10,
+        "post_max": 10,
+        "pre_avg": 10,
+        "post_avg": 10,
+        "wait": 5
+      },
+      "analysis": {
+        "include_time_series": false,
+        "include_statistics": true,
+        "normalize_output": false
+      }
+    },
+    "tempo": {
+      "enabled": false
+    },
+    "eventfulness": {
+      "enabled": true,
+      "_comment": "T metrics with full output for validation",
+      "novelty": {
+        "stft": {
+          "n_fft": 2048,
+          "hop_length": 256,
+          "window": "hann",
+          "center": false
+        },
+        "power": 2.0,
+        "log_gamma": 10.0,
+        "smooth_frames": 3,
+        "normalize": true
+      },
+      "peaks": {
+        "height_method": "mean",
+        "height_fixed": null,
+        "height_scale": 1.0,
+        "min_distance_sec": 0.1,
+        "prominence": null
+      }
+    },
+    "harmonic_topology": {
+      "enabled": true,
+      "_comment": "H metrics with full balance output for validation",
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 2048,
+        "window": "hann",
+        "center": false
+      },
+      "pcset": {
+        "f_ref": 440.0,
+        "f_min": 55.0,
+        "f_max": null,
+        "rounding": "nearest"
+      },
+      "chroma": {
+        "power": 2.0,
+        "log_gamma": null
+      },
+      "aggregation": "global_sum",
+      "norm": "max",
+      "semitone_shift": 0,
+      "h_delta_zscore": true,
+      "balances": [1, 2, 3, 4, 5, 6],
+      "output": {
+        "include_raw": true,
+        "include_normalized": true,
+        "include_h_metrics": true
+      }
+    }
+  },
+  "analysis": {
+    "collinearity": {
+      "enabled": true,
+      "_comment": "H-T cross-validation and collinearity audit settings",
+      "h_col": "F12_5_raw",
+      "t_col": "T_event_density",
+      "control_cols": ["duration_s", "LEQf"],
+      "extended_controls": {
+        "enabled": true,
+        "cols": ["MEANf", "VARf", "AnthroEnergy", "BioEnergy"]
+      },
+      "n_cv_folds": 5
+    }
+  }
+}

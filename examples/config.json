@@ -1,0 +1,731 @@
+{
+  "input": {
+    "audio_dir": "data",
+    "file_extension": ".wav"
+  },
+  "global": {
+    "device": "cpu",
+    "seed": 42,
+    "gain": 1.0,
+    "vadc": 5.0,
+    "sensitivity": -35.0,
+    "lat": 31.0,
+    "lon": 121.0,
+    "denoising": {
+      "enabled": false
+    },
+    "checkpoint_path": "tethys_checkpoint.json",
+    "failed_files_checkpoint": "tethys_failed_files.json",
+    "batch_size": 2,
+    "batch_output_format": "pkl",
+    "processing": {
+      "num_workers": 1
+    },
+    "checkpoint_guard": {
+      "enabled": true
+    }
+  },
+  "analyzer": {
+    "chroma": {
+      "enabled": false,
+      "backend": "librosa_chroma_stft",
+      "n_fft": 4096,
+      "hop_length": 2048,
+      "window": "hann",
+      "center": true,
+      "f_ref": 440.0,
+      "norm": null
+    },
+    "acoustic": {
+      "enabled": true,
+      "include_per_bin_indices": true,
+      "temporal": {
+        "db_threshold": 3,
+        "reject_duration": 0.01
+      },
+      "spectrogram": {
+        "window": "hann",
+        "nperseg": 1024,
+        "noverlap_ratio": 0.5
+      },
+      "frequency_limits": {
+        "low": [0, 1500],
+        "mid": [1500, 8000],
+        "high": [8000, 20000]
+      },
+      "mask": {
+        "param1": 6,
+        "param2": 0.5
+      },
+      "r_compatible": "soundecology",
+      "verbose": false
+    },
+    "yamnet": {
+      "enabled": true,
+      "include_top_classes": true,
+      "include_all_scores": false,
+      "include_embeddings": false,
+      "parameters": {
+        "top_k": 5,
+        "confidence_threshold": 0.1,
+        "max_segments": 30
+      }
+    },
+    "chord": {
+      "enabled": true,
+      "use_raw_for_hmm": true,
+      "outputs": {
+        "include_matrices": false,
+        "include_details": true,
+        "include_summary": true
+      },
+      "smoothing": {
+        "enabled": true,
+        "method": "median",
+        "window": 5,
+        "post_argmax_window": 21,
+        "enable_gap_bridging": true
+      },
+      "pitch_tracking": {
+        "enabled": true,
+        "threshold_method": "otsu",
+        "threshold_value": 1.0
+      },
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 512,
+        "win_length": 2048,
+        "window": "hann",
+        "center": true
+      },
+      "filtering": {
+        "enabled": false,
+        "highpass_cutoff": 100,
+        "lowpass_cutoff": 10000,
+        "filter_order": 4
+      },
+      "tuning": {
+        "reference_frequency": 440.0
+      },
+      "template": {
+        "harmonic_decay": 0.6,
+        "include_nonchord": false
+      },
+      "hmm": {
+        "enabled": true,
+        "target_chord_duration_sec": 2.0,
+        "self_transition_prob": null,
+        "observation_method": "softmax",
+        "observation_temperature": 2.0,
+        "initial_distribution": "uniform",
+        "enable_diagnostics": false
+      },
+      "compute_fourier_balance": true
+    },
+    "birdnet": {
+      "enabled": true,
+      "parameters": {
+        "min_confidence": 0.1,
+        "max_detections": 5,
+        "overlap": 0
+      },
+      "include_time_info": false,
+      "include_all_detections": false,
+      "aggregate_method": "confidence"
+    },
+    "musical": {
+      "enabled": true,
+      "include_key": true,
+      "include_tempo": true,
+      "include_onsets": true,
+      "parameters": {
+        "fps_tempo": 100,
+        "fps_onset": 100,
+        "onset_peak_threshold": 0.5,
+        "onset_pre_avg": 0.1,
+        "onset_post_avg": 0.1
+      }
+    },
+    "dissonance": {
+      "enabled": true,
+      "fft": {
+        "hop_length": 2048,
+        "n_fft": 4096
+      },
+      "dissonance_function": {
+        "sigma": 15,
+        "peak_frequency": 33
+      },
+      "peak_detection": {
+        "threshold_ratio": 0.1,
+        "delta_ratio": 0.5,
+        "pre_max": 10,
+        "post_max": 10,
+        "pre_avg": 10,
+        "post_avg": 10,
+        "wait": 5
+      },
+      "analysis": {
+        "include_time_series": false,
+        "include_statistics": true,
+        "normalize_output": true
+      }
+    },
+    "tempo": {
+      "enabled": true,
+      "n_fft": 1024,
+      "hop_length": 256,
+      "gamma_spectral": 100.0,
+      "gamma_complex": 10.0,
+      "local_average_frames_spectral": 10,
+      "local_average_frames_complex": 40,
+      "normalize": true,
+      "tempogram_window_length": 500,
+      "tempogram_hop_length": 10,
+      "tempo_min": 30,
+      "tempo_max": 600,
+      "tempogram_autocorr_norm": false,
+      "plp_peak_prominence": 0.02,
+      "plp_peak_distance": null,
+      "plp_tempo_constrained": false,
+      "plp_tempo_constrained_min": 60,
+      "plp_tempo_constrained_max": 200,
+      "description": "Complete rhythm analysis: novelty detection, tempograms, and dominant pulse tracking"
+    },
+    "eventfulness": {
+      "enabled": true,
+      "novelty": {
+        "frontend": "pcen",
+        "stft": {
+          "n_fft": 2048,
+          "hop_length": 256,
+          "window": "hann",
+          "center": false
+        },
+        "pcen": {
+          "gain": 0.98,
+          "bias": 2.0,
+          "power": 0.5,
+          "time_constant": 0.4,
+          "eps": 1e-6
+        },
+        "power": 2.0,
+        "log_gamma": 10.0,
+        "smooth_frames": 3,
+        "normalize": true,
+        "coverage_eps": 0.001
+      },
+      "peaks": {
+        "height_method": "mean",
+        "height_fixed": null,
+        "height_scale": 1.0,
+        "min_distance_sec": 0.1,
+        "prominence": null
+      }
+    },
+    "harmonic_topology": {
+      "enabled": true,
+      "_comment": "H metrics - THP/TMI dual-output framework with quality gating (Quinn 2006, Lewin 2001)",
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 2048,
+        "window": "hann",
+        "center": false
+      },
+      "pcset": {
+        "f_ref": 440.0,
+        "f_min": 55.0,
+        "f_max": null,
+        "rounding": "nearest"
+      },
+      "chroma": {
+        "power": 2.0,
+        "log_gamma": null,
+        "_comment": "power LOCKED at 2.0 per sensitivity report (3.0 causes >200% drift)"
+      },
+      "aggregation": "frame_robust",
+      "norm": "l2",
+      "semitone_shift": 0,
+      "h_delta_zscore": false,
+      "trim_ratio": 0.1,
+      "_comment_norm": "norm changed from max to l2 per sensitivity report (max causes +326% drift)",
+      "_comment_aggregation": "aggregation changed from global_sum to frame_robust for stability",
+      "quality_gating": {
+        "enabled": true,
+        "spectral_flatness_threshold": 0.8,
+        "topK_mass_threshold": 0.4,
+        "topK": 3,
+        "_comment": "If spectral_flatness >= 0.8 or topK_mass < 0.4, THP is set to NA"
+      },
+      "n_pitch_classes": 12,
+      "balances": [1, 2, 3, 4, 5, 6],
+      "output": {
+        "include_raw": true,
+        "include_normalized": true,
+        "include_h_metrics": true,
+        "include_thp_tmi": true,
+        "include_reliability_flag": true,
+        "include_qc_metrics": true,
+        "include_stability_metrics": true
+      }
+    },
+    "tonnetz": {
+      "enabled": true,
+      "enable_semantic_analysis": true,
+      "enable_signal_analysis": true,
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 1024,
+        "n_chroma": 12
+      },
+      "semantic": {
+        "frame_rate": 10,
+        "centroid_window": 50,
+        "path_smoothing": 3,
+        "hmm_transition_probability": 0.5,
+        "post_argmax_window": 21
+      },
+      "output": {
+        "include_triads": true,
+        "include_similarities": false,
+        "include_transformations": true,
+        "include_weighted_metrics": true,
+        "include_signal_raw": false,
+        "include_dual_track_diagnostics": false
+      }
+    }
+  },
+  "analysis": {
+    "sensitivity": {
+      "enabled": true,
+      "method": "grid",
+      "compute_ci": true,
+      "output_dir": "output/sensitivity_results",
+      
+      "_comment_runtime": "Runtime settings for full_sensitivity_example.py",
+      "update_interval": 10,
+      "checkpoint_enabled": true,
+      "checkpoint_file": "sensitivity_checkpoint.json",
+      "max_variants": 20,
+      "key_metrics": ["ACI", "ADI", "NDSI", "T_event_density", "chord_entropy"],
+      "sobol": {
+        "enabled": true,
+        "n_samples": 64,
+        "target_metrics": ["T_event_density", "ACI"]
+      },
+      "morris": {
+        "enabled": true,
+        "n_trajectories": 20
+      },
+      
+      "indices": {
+        "_comment": "Configure which acoustic indices to analyze. Use 'include_all' or specify individual indices/categories.",
+        "include_all": false,
+        "include": ["NDSI", "ACI", "ADI", "AEI", "BI", "Hf", "Ht", "LEQf", "SNRf", "NBPEAKS"],
+        "categories": {
+          "_comment": "Predefined index groups for easy selection",
+          "soundscape_core": ["NDSI", "BI", "AnthroEnergy", "BioEnergy", "rBA"],
+          "entropy": ["Hf", "Ht", "H_Havrda", "H_Renyi", "H_pairedShannon", "H_gamma", "H_GiniSimpson"],
+          "complexity": ["ACI", "TFSD", "RAOQ", "AGI"],
+          "diversity": ["ADI", "AEI"],
+          "temporal": ["ZCR", "MEANt", "VARt", "SKEWt", "KURTt", "ACTtFraction", "ACTtCount", "EVNtFraction"],
+          "spectral": ["MEANf", "VARf", "SKEWf", "KURTf", "LEQf", "SNRf", "BGNf", "ENRf"],
+          "activity": ["ACTspFract", "ACTspCount", "EVNspFract", "EVNspCount", "nROI", "aROI"]
+        },
+        "use_categories": []
+      },
+      
+      "noise_robustness": {
+        "_comment": "Test index stability under different noise conditions",
+        "enabled": true,
+        "snr_levels_db": [40, 30, 20, 10, 5],
+        "noise_types": ["white", "pink", "brown"],
+        "n_trials": 3,
+        "seed": 42
+      },
+      
+      "parameter_grid": {
+        "_comment": "Parameter ranges for grid-based sensitivity analysis",
+        "acoustic": {
+          "spectrogram.nperseg": [512, 1024, 2048, 4096],
+          "spectrogram.noverlap_ratio": [0.25, 0.5, 0.75],
+          "spectrogram.window": ["hann", "hamming", "blackman"],
+          "temporal.db_threshold": [-30, -20, -10, -3]
+        },
+        "chroma": {
+          "n_fft": [2048, 4096, 8192],
+          "f_ref": [430.54, 440.0, 466.16]
+        },
+        "dissonance": {
+          "dissonance_function.sigma": [8, 15, 25],
+          "dissonance_function.peak_frequency": [25, 33, 50]
+        },
+        "harmonic_topology": {
+          "_comment": "H metric sensitivity parameters",
+          "stft.n_fft": [2048, 4096, 8192],
+          "stft.hop_length": [1024, 2048, 4096],
+          "chroma.power": [1.0, 2.0, 3.0],
+          "norm": ["max", "sum"],
+          "aggregation": ["global_sum", "frame_mean"]
+        },
+        "eventfulness": {
+          "_comment": "T metric sensitivity parameters",
+          "peaks.height_method": ["mean", "median", "p75", "mad"],
+          "peaks.height_scale": [0.5, 1.0, 1.5, 2.0],
+          "peaks.min_distance_sec": [0.05, 0.1, 0.15, 0.2],
+          "novelty.log_gamma": [5.0, 10.0, 20.0, 50.0],
+          "novelty.smooth_frames": [1, 3, 5, 7]
+        },
+        "tempo": {
+          "_comment": "Tempo analyzer sensitivity parameters",
+          "n_fft": [512, 1024, 2048],
+          "hop_length": [128, 256, 512],
+          "gamma_spectral": [50.0, 100.0, 200.0],
+          "gamma_complex": [5.0, 10.0, 20.0],
+          "local_average_frames_spectral": [5, 10, 20],
+          "tempo_min": [20, 30, 60],
+          "tempo_max": [300, 600, 900],
+          "plp_peak_prominence": [0.01, 0.02, 0.05]
+        },
+        "tonnetz": {
+          "_comment": "Tonnetz analyzer sensitivity parameters",
+          "stft.n_fft": [2048, 4096, 8192],
+          "stft.hop_length": [512, 1024, 2048],
+          "stft.n_chroma": [12, 24, 36],
+          "semantic.frame_rate": [5, 10, 20],
+          "semantic.hmm_transition_probability": [0.3, 0.5, 0.7]
+        },
+        "musical": {
+          "_comment": "Musical feature analyzer sensitivity parameters",
+          "parameters.fps_tempo": [50, 100, 200],
+          "parameters.fps_onset": [50, 100, 200],
+          "parameters.onset_peak_threshold": [0.3, 0.5, 0.7],
+          "parameters.onset_pre_avg": [0.05, 0.1, 0.2],
+          "parameters.onset_post_avg": [0.05, 0.1, 0.2]
+        },
+        "birdnet": {
+          "_comment": "BirdNET sensitivity parameters",
+          "parameters.min_confidence": [0.05, 0.1, 0.2, 0.3],
+          "parameters.max_detections": [3, 5, 10],
+          "parameters.overlap": [0, 0.25, 0.5]
+        },
+        "yamnet": {
+          "_comment": "YAMNet sensitivity parameters",
+          "parameters.top_k": [3, 5, 10],
+          "parameters.confidence_threshold": [0.05, 0.1, 0.2, 0.3],
+          "parameters.max_segments": [10, 20, 30]
+        }
+      },
+      
+      "subset": {
+        "n_files": 50,
+        "seed": 42,
+        "strategy": "random"
+      },
+      "bayesian": {
+        "_comment": "Bayesian optimization settings (used when method=bayesian)",
+        "n_calls": 50,
+        "n_initial_points": 10,
+        "objective": "stability",
+        "acq_func": "gp_hedge"
+      },
+      "defined_scenarios": {
+        "_comment": "Named scenarios for parameter_sensitivity_analysis.py example",
+        "acoustic": {
+          "default": {
+            "temporal.db_threshold": -20,
+            "temporal.reject_duration": 0.5,
+            "spectrogram.window": "hann",
+            "spectrogram.nperseg": 1024,
+            "spectrogram.noverlap_ratio": 0.5,
+            "include_per_bin_indices": true
+          },
+          "sensitive_temporal": {
+            "temporal.db_threshold": -10,
+            "temporal.reject_duration": 0.2,
+            "spectrogram.window": "hann",
+            "spectrogram.nperseg": 1024,
+            "spectrogram.noverlap_ratio": 0.5,
+            "include_per_bin_indices": true
+          },
+          "high_resolution": {
+            "temporal.db_threshold": -20,
+            "temporal.reject_duration": 0.5,
+            "spectrogram.window": "hann",
+            "spectrogram.nperseg": 2048,
+            "spectrogram.noverlap_ratio": 0.75,
+            "include_per_bin_indices": true
+          },
+          "low_resolution": {
+            "temporal.db_threshold": -20,
+            "temporal.reject_duration": 0.5,
+            "spectrogram.window": "hamming",
+            "spectrogram.nperseg": 512,
+            "spectrogram.noverlap_ratio": 0.25,
+            "include_per_bin_indices": true
+          }
+        },
+        "dissonance": {
+          "default_helmholtz": {
+            "dissonance_function.sigma": 15,
+            "dissonance_function.peak_frequency": 33,
+            "fft.hop_length": 2048,
+            "fft.n_fft": 4096,
+            "analysis.include_time_series": true,
+            "analysis.normalize_output": true
+          },
+          "narrow_dissonance": {
+            "dissonance_function.sigma": 8,
+            "dissonance_function.peak_frequency": 33,
+            "fft.hop_length": 2048,
+            "fft.n_fft": 4096,
+            "analysis.include_time_series": true,
+            "analysis.normalize_output": true
+          },
+          "wide_dissonance": {
+            "dissonance_function.sigma": 25,
+            "dissonance_function.peak_frequency": 33,
+            "fft.hop_length": 2048,
+            "fft.n_fft": 4096,
+            "analysis.include_time_series": true,
+            "analysis.normalize_output": true
+          },
+          "shifted_peak": {
+            "dissonance_function.sigma": 15,
+            "dissonance_function.peak_frequency": 50,
+            "fft.hop_length": 2048,
+            "fft.n_fft": 4096,
+            "analysis.include_time_series": true,
+            "analysis.normalize_output": true
+          },
+          "high_resolution_fft": {
+            "dissonance_function.sigma": 15,
+            "dissonance_function.peak_frequency": 33,
+            "fft.hop_length": 1024,
+            "fft.n_fft": 8192,
+            "analysis.include_time_series": true,
+            "analysis.normalize_output": true
+          }
+        },
+        "chord": {
+          "no_hmm": {
+            "template.harmonic_decay": 0.6,
+            "template.include_nonchord": true,
+            "hmm.enabled": false,
+            "hmm.transition_probability": 0.1
+          },
+          "weak_hmm": {
+            "template.harmonic_decay": 0.6,
+            "template.include_nonchord": true,
+            "hmm.enabled": true,
+            "hmm.transition_probability": 0.05
+          },
+          "strong_hmm": {
+            "template.harmonic_decay": 0.6,
+            "template.include_nonchord": true,
+            "hmm.enabled": true,
+            "hmm.transition_probability": 0.2
+          },
+          "fast_decay": {
+            "template.harmonic_decay": 0.3,
+            "template.include_nonchord": true,
+            "hmm.enabled": true,
+            "hmm.transition_probability": 0.1
+          },
+          "slow_decay": {
+            "template.harmonic_decay": 0.9,
+            "template.include_nonchord": true,
+            "hmm.enabled": true,
+            "hmm.transition_probability": 0.1
+          }
+        },
+        "chord_pitch": {
+          "otsu_auto": {
+            "pitch_tracking.threshold_method": "otsu",
+            "pitch_tracking.smoothing_method": "median",
+            "pitch_tracking.smoothing_window": 5
+          },
+          "adaptive_strict": {
+            "pitch_tracking.threshold_method": "adaptive_std",
+            "pitch_tracking.threshold_value": 2.0,
+            "pitch_tracking.smoothing_method": "median",
+            "pitch_tracking.smoothing_window": 5
+          },
+          "adaptive_loose": {
+            "pitch_tracking.threshold_method": "adaptive_std",
+            "pitch_tracking.threshold_value": 0.5,
+            "pitch_tracking.smoothing_method": "median",
+            "pitch_tracking.smoothing_window": 3
+          },
+          "raw_otsu": {
+            "pitch_tracking.threshold_method": "otsu",
+            "pitch_tracking.smoothing_method": "none"
+          }
+        },
+        "eventfulness": {
+          "_comment": "T metric robustness scenarios with MAD-based height method",
+          "default": {
+            "peaks.height_method": "mean",
+            "peaks.min_distance_sec": 0.1
+          },
+          "robust_median": {
+            "peaks.height_method": "median",
+            "peaks.min_distance_sec": 0.1
+          },
+          "robust_p75": {
+            "peaks.height_method": "p75",
+            "peaks.min_distance_sec": 0.1
+          },
+          "robust_mad": {
+            "peaks.height_method": "mad",
+            "peaks.min_distance_sec": 0.1
+          },
+          "robust_short_dist": {
+            "peaks.height_method": "mean",
+            "peaks.min_distance_sec": 0.05
+          },
+          "robust_long_dist": {
+            "peaks.height_method": "mean",
+            "peaks.min_distance_sec": 0.2
+          },
+          "mad_short_dist": {
+            "peaks.height_method": "mad",
+            "peaks.min_distance_sec": 0.05
+          },
+          "mad_long_dist": {
+            "peaks.height_method": "mad",
+            "peaks.min_distance_sec": 0.2
+          }
+        },
+        "tempo": {
+          "_comment": "Tempo analysis scenarios",
+          "default": {
+            "n_fft": 1024,
+            "hop_length": 256,
+            "gamma_spectral": 100.0,
+            "tempo_min": 30,
+            "tempo_max": 600
+          },
+          "high_resolution": {
+            "n_fft": 512,
+            "hop_length": 128,
+            "gamma_spectral": 100.0,
+            "tempo_min": 30,
+            "tempo_max": 600
+          },
+          "fast_tempo_focus": {
+            "n_fft": 1024,
+            "hop_length": 256,
+            "tempo_min": 100,
+            "tempo_max": 900
+          },
+          "slow_tempo_focus": {
+            "n_fft": 2048,
+            "hop_length": 512,
+            "tempo_min": 20,
+            "tempo_max": 120
+          }
+        },
+        "tonnetz": {
+          "_comment": "Tonnetz harmonic analysis scenarios",
+          "default": {
+            "stft.n_fft": 4096,
+            "stft.hop_length": 1024,
+            "semantic.hmm_transition_probability": 0.5
+          },
+          "smooth_trajectory": {
+            "stft.n_fft": 4096,
+            "stft.hop_length": 1024,
+            "semantic.hmm_transition_probability": 0.7
+          },
+          "detailed_trajectory": {
+            "stft.n_fft": 2048,
+            "stft.hop_length": 512,
+            "semantic.hmm_transition_probability": 0.3
+          },
+          "high_resolution": {
+            "stft.n_fft": 8192,
+            "stft.hop_length": 2048,
+            "stft.n_chroma": 24
+          }
+        },
+        "musical": {
+          "_comment": "Musical feature extraction scenarios",
+          "default": {
+            "parameters.fps_onset": 100,
+            "parameters.onset_peak_threshold": 0.5
+          },
+          "sensitive_detection": {
+            "parameters.fps_onset": 200,
+            "parameters.onset_peak_threshold": 0.3
+          },
+          "conservative_detection": {
+            "parameters.fps_onset": 50,
+            "parameters.onset_peak_threshold": 0.7
+          }
+        },
+        "birdnet": {
+          "_comment": "BirdNET species detection scenarios",
+          "default": {
+            "parameters.min_confidence": 0.1,
+            "parameters.max_detections": 5
+          },
+          "high_confidence": {
+            "parameters.min_confidence": 0.3,
+            "parameters.max_detections": 3
+          },
+          "broad_detection": {
+            "parameters.min_confidence": 0.05,
+            "parameters.max_detections": 10
+          }
+        },
+        "yamnet": {
+          "_comment": "YAMNet sound classification scenarios",
+          "default": {
+            "parameters.top_k": 5,
+            "parameters.confidence_threshold": 0.1
+          },
+          "high_confidence": {
+            "parameters.top_k": 3,
+            "parameters.confidence_threshold": 0.3
+          },
+          "broad_detection": {
+            "parameters.top_k": 10,
+            "parameters.confidence_threshold": 0.05
+          }
+        }
+      },
+      "t_threshold_scan": {
+        "_comment": "T metric threshold scanning (post-processing, optional)",
+        "enabled": false,
+        "height_methods": ["mean", "median", "p75", "mad"],
+        "min_distances_sec": [0.05, 0.1, 0.2]
+      },
+
+      "_comment_unified": "Unified sensitivity analysis options (v1.1.0)",
+      "use_unified": true,
+      "ts_statistics": "basic",
+      "include_duration": false,
+      "validate": false,
+
+      "stability_rating": {
+        "_comment": "Auto-rate variant stability",
+        "enabled": false,
+        "primary_metrics": ["T_event_density", "F12_5_raw"]
+      }
+    },
+    "collinearity": {
+      "enabled": false,
+      "_comment": "H-T cross-validation and collinearity audit settings",
+      "h_col": "F12_5_raw",
+      "t_col": "T_event_density",
+      "control_cols": ["duration_s"],
+      "extended_controls": {
+        "_comment": "Additional controls to include if columns exist (optional)",
+        "enabled": false,
+        "cols": ["LEQf", "spectral_centroid", "spectral_flatness"]
+      },
+      "n_cv_folds": 5
+    }
+  }
+}

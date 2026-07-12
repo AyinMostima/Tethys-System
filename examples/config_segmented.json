@@ -1,0 +1,137 @@
+{
+  "input": {
+    "audio_dir": "data",
+    "file_extension": ".wav"
+  },
+  "global": {
+    "device": "cpu",
+    "gain": 1.0,
+    "vadc": 5.0,
+    "sensitivity": -35.0,
+    "lat": 31.0,
+    "lon": 121.0,
+    "denoising": {
+      "enabled": false
+    },
+    "checkpoint_path": "tethys_checkpoint_segmented.json",
+    "failed_files_checkpoint": "tethys_failed_files_segmented.json",
+    "batch_size": 2,
+    "batch_output_format": "pkl"
+  },
+  "analyzer": {
+    "segmented": {
+      "enabled": true,
+      "_comment": "Per-segment metrics payload is stored in segmented_metrics (dict).",
+      "compute": {
+        "full_record": true,
+        "per_segment": true
+      },
+      "segmentation": {
+        "method": "fixed_window",
+        "fixed_window_sec": 10.0,
+        "fixed_hop_sec": 10.0,
+        "min_segment_sec": 1.0,
+        "max_segments": 200
+      },
+      "segment_analyzers": {
+        "harmonic_topology": true,
+        "acoustic": true,
+        "eventfulness": true,
+        "chord": false
+      },
+      "output": {
+        "include_summary": true,
+        "summary_method": "weighted"
+      }
+    },
+    "harmonic_topology": {
+      "enabled": false,
+      "_comment": "This section provides parameters for segmented harmonic topology metrics.",
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 2048,
+        "window": "hann",
+        "center": false
+      },
+      "pcset": {
+        "f_ref": 440.0,
+        "f_min": 55.0,
+        "f_max": null,
+        "rounding": "nearest"
+      },
+      "aggregation": "frame_robust",
+      "norm": "l2",
+      "balances": [1, 2, 3, 4, 5, 6],
+      "quality_gating": {
+        "enabled": true,
+        "spectral_flatness_threshold": 0.8,
+        "topK_mass_threshold": 0.4,
+        "topK": 3
+      },
+      "output": {
+        "include_thp_tmi": true,
+        "include_reliability_flag": true,
+        "include_qc_metrics": true,
+        "include_stability_metrics": true
+      }
+    },
+    "acoustic": {
+      "enabled": false,
+      "include_per_bin_indices": false,
+      "_comment": "Segmented acoustic indices use these params (maad).",
+      "temporal": {
+        "db_threshold": 3,
+        "reject_duration": 0.01
+      },
+      "spectrogram": {
+        "window": "hann",
+        "nperseg": 1024,
+        "noverlap_ratio": 0.5
+      },
+      "frequency_limits": {
+        "low": [0, 2000],
+        "mid": [2000, 11000],
+        "high": [11000, 20000]
+      },
+      "mask": {
+        "param1": 6,
+        "param2": 0.5
+      },
+      "r_compatible": "soundecology",
+      "verbose": false
+    },
+    "birdnet": {
+      "enabled": false,
+      "_comment": "If you switch segmentation.method to birdnet_background_bird, segmented analyzer runs BirdNET internally using these params.",
+      "parameters": {
+        "min_confidence": 0.1,
+        "max_detections": 10,
+        "overlap": 0.5
+      },
+      "include_time_info": true,
+      "include_all_detections": true,
+      "aggregate_method": "confidence"
+    },
+    "yamnet": {
+      "enabled": false
+    },
+    "chord": {
+      "enabled": false
+    },
+    "dissonance": {
+      "enabled": false
+    },
+    "eventfulness": {
+      "enabled": false
+    },
+    "tonnetz": {
+      "enabled": false
+    },
+    "musical": {
+      "enabled": false
+    },
+    "tempo": {
+      "enabled": false
+    }
+  }
+}

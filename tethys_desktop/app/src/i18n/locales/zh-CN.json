@@ -1,0 +1,268 @@
+{
+  "app": {
+    "title": "Tethys OS",
+    "subtitle": "声景控制系统 v1.0"
+  },
+  "nav": {
+    "worldMap": "世界地图",
+    "dashboard": "仪表盘",
+    "waveform": "波形图",
+    "spectrogram": "频谱图",
+    "acousticIndices": "声学指数",
+    "species": "物种识别",
+    "events": "声音事件",
+    "htMetrics": "H-T 指标",
+    "globalSettings": "全局设置",
+    "analyzerConfig": "分析器配置",
+    "sensitivity": "敏感性分析",
+    "sensitivityResults": "敏感性分析结果",
+    "presets": "预设方案",
+    "batchProcess": "批量处理",
+    "ioManager": "输入输出管理",
+    "results": "结果",
+    "comparison": "对比分析",
+    "analysisGroup": "分析",
+    "configGroup": "配置",
+    "toolsGroup": "工具",
+    "systemResources": "系统资源"
+  },
+  "analysis": {
+    "title": "分析",
+    "dashboard": "仪表盘",
+    "acousticIndices": "声学指数",
+    "species": "物种识别",
+    "htMetrics": "H-T 指标"
+  },
+  "config": {
+    "title": "配置",
+    "globalSettings": "全局设置",
+    "analyzerConfig": "分析器配置",
+    "sensitivity": "敏感性分析",
+    "presets": "预设方案",
+    "tabs": {
+      "global": "全局",
+      "analyzers": "分析器",
+      "sensitivity": "敏感性",
+      "presets": "预设"
+    }
+  },
+  "tools": {
+    "title": "工具",
+    "batchProcess": "批量处理"
+  },
+  "actions": {
+    "runAnalysis": "运行分析",
+    "viewResults": "查看结果",
+    "export": "导出",
+    "addSite": "添加站点",
+    "refresh": "刷新",
+    "save": "保存",
+    "reset": "重置",
+    "cancel": "取消",
+    "confirm": "确认",
+    "close": "关闭",
+    "delete": "删除",
+    "browse": "浏览",
+    "validate": "验证",
+    "addSource": "添加数据源",
+    "play": "播放",
+    "pause": "暂停",
+    "stop": "停止",
+    "regenerate": "重新生成"
+  },
+  "project": {
+    "noProject": "未选择项目",
+    "selectProject": "选择项目",
+    "createProject": "创建项目",
+    "newProject": "新建项目",
+    "projectName": "项目名称",
+    "audioDirectory": "音频源目录 (可选)",
+    "projectLocation": "项目根路径",
+    "outputDirectory": "分析结果路径 (可选)",
+    "locationHint": "此路径存放项目配置文件、预设 (Presets) 和运行状态。",
+    "outputHint": "此路径存放分析生成的 Excel、PKL 和日志文件。",
+    "creating": "创建中...",
+    "noProjectsFound": "未找到项目",
+    "createFirstProject": "创建第一个项目",
+    "openProject": "打开项目",
+    "importProject": "导入项目",
+    "browseAndOpen": "浏览并打开..."
+  },
+  "site": {
+    "addNewSite": "添加新站点",
+    "siteName": "站点名称",
+    "latitude": "纬度",
+    "longitude": "经度",
+    "files": "文件数",
+    "status": "状态"
+  },
+  "stats": {
+    "files": "文件",
+    "jobs": "任务",
+    "status": "状态",
+    "sites": "站点"
+  },
+  "status": {
+    "ready": "就绪",
+    "pending": "等待中",
+    "running": "运行中",
+    "completed": "已完成",
+    "failed": "失败",
+    "idle": "空闲",
+    "online": "在线",
+    "offline": "离线"
+  },
+  "messages": {
+    "loading": "加载中...",
+    "noDataAvailable": "暂无数据",
+    "runAnalysisToSee": "运行分析以查看结果",
+    "noProjectSelected": "未选择项目",
+    "selectProjectFirst": "请先选择一个项目",
+    "analysisCompleted": "分析已完成",
+    "analysisFailed": "分析失败",
+    "configSaved": "配置已保存",
+    "resetToDefaults": "已重置为默认值",
+    "audioSources": "音频数据源",
+    "noAudioSources": "尚未添加音频数据源",
+    "confirmDeleteSource": "确定要移除此音频数据源吗？",
+    "selectSiteFirst": "请先选择站点以查看音频文件",
+    "selectFileFirst": "请先选择文件以查看"
+  },
+  "map": {
+    "coordinates": "坐标",
+    "clickToAddSite": "点击地图添加新站点"
+  },
+  "waveform": {
+    "title": "波形可视化",
+    "subtitle": "音频波形分析与播放",
+    "selectFile": "选择音频文件",
+    "noFiles": "未找到音频文件",
+    "loadingFiles": "加载文件中...",
+    "loadingAudio": "加载音频中...",
+    "selectToView": "选择音频文件以查看波形",
+    "audioInfo": "音频信息",
+    "sampleRate": "采样率",
+    "channels": "声道数",
+    "duration": "时长",
+    "samples": "采样数"
+  },
+  "spectrogram": {
+    "title": "频谱图分析",
+    "subtitle": "可调 STFT 参数的梅尔频谱图可视化",
+    "audioFile": "音频文件",
+    "stftParams": "STFT 参数",
+    "fftSize": "FFT 大小",
+    "hopLength": "跳跃长度",
+    "durationSec": "时长（秒）",
+    "resolution": "分辨率",
+    "freqResolution": "频率分辨率",
+    "timeResolution": "时间分辨率",
+    "melSpectrogram": "梅尔频谱图",
+    "generating": "生成频谱图中...",
+    "selectToGenerate": "选择音频文件以生成频谱图",
+    "adjustParams": "调整 STFT 参数以获得不同的时频分辨率",
+    "powerDb": "功率（dB）"
+  },
+  "events": {
+    "title": "声音事件",
+    "subtitle": "检测到的声音事件及其时间分布",
+    "eventTimeline": "事件时间线",
+    "eventTypes": "事件类型",
+    "noEvents": "未检测到事件",
+    "confidence": "置信度",
+    "timestamp": "时间戳",
+    "category": "类别"
+  },
+  "comparison": {
+    "title": "站点对比",
+    "subtitle": "跨多个站点比较分析结果",
+    "selectSites": "选择要对比的站点",
+    "selectMetrics": "选择指标",
+    "noSitesSelected": "请选择要对比的站点",
+    "primarySite": "主站点",
+    "compareTo": "对比站点"
+  },
+  "batch": {
+    "title": "批量处理",
+    "subtitle": "管理和监控分析任务队列",
+    "startBatch": "开始批处理",
+    "jobQueue": "任务队列",
+    "processingLog": "处理日志",
+    "noJobsInQueue": "队列中没有任务",
+    "clickStartToBegin": "点击\"开始批处理\"开始处理"
+  },
+  "acoustic": {
+    "title": "声学指数",
+    "subtitle": "基于 MAAD 分析的声景级声学指标",
+    "temporalDistribution": "时间分布",
+    "fileLevelResults": "文件级结果",
+    "temporalIndices": "时域指数",
+    "spectralIndices": "频域指数",
+    "bioacousticIndices": "生物声学指数"
+  },
+  "species": {
+    "title": "物种识别",
+    "subtitle": "基于机器学习的物种检测结果",
+    "birdnet": "BirdNET 检测",
+    "yamnet": "YAMNet 分类",
+    "detectedSpecies": "检测到的物种",
+    "confidenceThreshold": "置信度阈值"
+  },
+  "audit": {
+    "title": "指挥与审计",
+    "selectedSite": "已选站点",
+    "activeProfile": "激活配置",
+    "dataVolume": "数据总量",
+    "lastAnalysis": "上次分析"
+  },
+  "checks": {
+    "title": "系统就绪检查",
+    "pathValidation": "路径有效性",
+    "configVerification": "配置验证",
+    "hardwareStatus": "硬件状态",
+    "systemResources": "系统资源"
+  },
+  "adjustments": {
+    "title": "快速调整",
+    "denoising": "降噪处理",
+    "batchSize": "批处理大小",
+    "profile": "预设方案"
+  },
+  "execution": {
+    "title": "执行任务",
+    "runAnalysis": "运行分析",
+    "readiness": {
+      "ready": "就绪",
+      "waiting": "等待中",
+      "notReady": "未就绪",
+      "validating": "验证中"
+    }
+  },
+  "htMetrics": {
+    "title": "H-T 指标",
+    "subtitle": "谐波-时间拓扑分析结果",
+    "harmonicMetrics": "谐波 (H) 指标",
+    "temporalMetrics": "时间 (T) 指标",
+    "htScatter": "H-T 散点图",
+    "correlationMatrix": "相关矩阵"
+  },
+  "sensitivity": {
+    "title": "敏感性分析",
+    "subtitle": "参数敏感性与优化",
+    "methods": "分析方法",
+    "parameters": "参数",
+    "scenarios": "场景",
+    "results": "结果",
+    "gridSearch": "网格搜索",
+    "bayesian": "贝叶斯优化",
+    "morris": "Morris 筛选",
+    "sobol": "Sobol 指数"
+  },
+  "results": {
+    "title": "分析结果",
+    "subtitle": "浏览和导出分析输出",
+    "outputFiles": "输出文件",
+    "runHistory": "运行历史",
+    "exportOptions": "导出选项"
+  }
+}

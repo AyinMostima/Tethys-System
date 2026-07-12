@@ -1,0 +1,273 @@
+{
+  "_meta": {
+    "name": "Sensitivity Analysis",
+    "description": "Configuration for comprehensive parameter sensitivity analysis. Tests stability of acoustic indices under varying parameters.",
+    "version": "1.0.0",
+    "use_case": "Robustness verification, parameter optimization, SI Table generation"
+  },
+  "input": {
+    "audio_dir": "./data/origin/Data/",
+    "file_extension": ".wav"
+  },
+  "global": {
+    "device": "cpu",
+    "gain": 42,
+    "vadc": 2,
+    "sensitivity": -35.0,
+    "lat": 31.2304,
+    "lon": 121.4737,
+    "denoising": {
+      "enabled": false
+    },
+    "checkpoint_path": "tethys_checkpoint.json",
+    "failed_files_checkpoint": "tethys_failed_files.json",
+    "batch_size": 100,
+    "batch_output_format": "pkl"
+  },
+  "analyzer": {
+    "chroma": {
+      "backend": "librosa_chroma_stft",
+      "n_fft": 4096,
+      "hop_length": 2048,
+      "window": "hann",
+      "center": true,
+      "f_ref": 440.0,
+      "norm": null
+    },
+    "acoustic": {
+      "enabled": true,
+      "include_per_bin_indices": false,
+      "temporal": {
+        "db_threshold": 3,
+        "reject_duration": 0.01
+      },
+      "spectrogram": {
+        "window": "hann",
+        "nperseg": 1024,
+        "noverlap_ratio": 0.5
+      },
+      "frequency_limits": {
+        "low": [0, 1500],
+        "mid": [1500, 8000],
+        "high": [8000, 20000]
+      },
+      "mask": {
+        "param1": 6,
+        "param2": 0.5
+      },
+      "r_compatible": "soundecology",
+      "verbose": false
+    },
+    "yamnet": {
+      "enabled": false
+    },
+    "chord": {
+      "enabled": false
+    },
+    "birdnet": {
+      "enabled": false
+    },
+    "musical": {
+      "enabled": false
+    },
+    "dissonance": {
+      "enabled": true,
+      "fft": {
+        "hop_length": 2048,
+        "n_fft": 4096
+      },
+      "dissonance_function": {
+        "sigma": 15,
+        "peak_frequency": 33
+      },
+      "peak_detection": {
+        "threshold_ratio": 0.1,
+        "delta_ratio": 0.5,
+        "pre_max": 10,
+        "post_max": 10,
+        "pre_avg": 10,
+        "post_avg": 10,
+        "wait": 5
+      },
+      "analysis": {
+        "include_time_series": false,
+        "include_statistics": true,
+        "normalize_output": false
+      }
+    },
+    "tempo": {
+      "enabled": false
+    },
+    "eventfulness": {
+      "enabled": true,
+      "novelty": {
+        "stft": {
+          "n_fft": 2048,
+          "hop_length": 256,
+          "window": "hann",
+          "center": false
+        },
+        "power": 2.0,
+        "log_gamma": 10.0,
+        "smooth_frames": 3,
+        "normalize": true
+      },
+      "peaks": {
+        "height_method": "mean",
+        "height_fixed": null,
+        "height_scale": 1.0,
+        "min_distance_sec": 0.1,
+        "prominence": null
+      }
+    },
+    "harmonic_topology": {
+      "enabled": true,
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 2048,
+        "window": "hann",
+        "center": false
+      },
+      "pcset": {
+        "f_ref": 440.0,
+        "f_min": 55.0,
+        "f_max": null,
+        "rounding": "nearest"
+      },
+      "chroma": {
+        "power": 2.0,
+        "log_gamma": null
+      },
+      "aggregation": "global_sum",
+      "norm": "max",
+      "semitone_shift": 0,
+      "h_delta_zscore": false,
+      "balances": [1, 2, 3, 4, 5, 6],
+      "output": {
+        "include_raw": true,
+        "include_normalized": true,
+        "include_h_metrics": true
+      }
+    }
+  },
+  "analysis": {
+    "sensitivity": {
+      "enabled": true,
+      "method": "grid",
+      "compute_ci": true,
+      "output_dir": "output/sensitivity_results",
+      
+      "indices": {
+        "include_all": false,
+        "include": ["NDSI", "ACI", "ADI", "AEI", "BI", "Hf", "Ht", "LEQf", "SNRf", "NBPEAKS"],
+        "categories": {
+          "soundscape_core": ["NDSI", "BI", "AnthroEnergy", "BioEnergy", "rBA"],
+          "entropy": ["Hf", "Ht", "H_Havrda", "H_Renyi", "H_pairedShannon", "H_gamma", "H_GiniSimpson"],
+          "complexity": ["ACI", "TFSD", "RAOQ", "AGI"],
+          "diversity": ["ADI", "AEI"],
+          "temporal": ["ZCR", "MEANt", "VARt", "SKEWt", "KURTt", "ACTtFraction", "ACTtCount", "EVNtFraction"],
+          "spectral": ["MEANf", "VARf", "SKEWf", "KURTf", "LEQf", "SNRf", "BGNf", "ENRf"],
+          "activity": ["ACTspFract", "ACTspCount", "EVNspFract", "EVNspCount", "nROI", "aROI"]
+        },
+        "use_categories": []
+      },
+      
+      "noise_robustness": {
+        "enabled": true,
+        "snr_levels_db": [40, 30, 20, 10, 5],
+        "noise_types": ["white", "pink", "brown"],
+        "n_trials": 3,
+        "seed": 42
+      },
+      
+      "parameter_grid": {
+        "acoustic": {
+          "spectrogram.nperseg": [512, 1024, 2048, 4096],
+          "spectrogram.noverlap_ratio": [0.25, 0.5, 0.75],
+          "spectrogram.window": ["hann", "hamming", "blackman"],
+          "temporal.db_threshold": [-30, -20, -10, -3]
+        },
+        "harmonic_topology": {
+          "stft.n_fft": [2048, 4096, 8192],
+          "stft.hop_length": [1024, 2048, 4096],
+          "chroma.power": [1.0, 2.0, 3.0],
+          "norm": ["max", "sum"],
+          "aggregation": ["global_sum", "frame_mean"]
+        },
+        "eventfulness": {
+          "peaks.height_method": ["mean", "median", "p75", "mad"],
+          "peaks.height_scale": [0.5, 1.0, 1.5, 2.0],
+          "peaks.min_distance_sec": [0.05, 0.1, 0.15, 0.2],
+          "novelty.log_gamma": [5.0, 10.0, 20.0, 50.0],
+          "novelty.smooth_frames": [1, 3, 5, 7]
+        }
+      },
+      
+      "subset": {
+        "n_files": 50,
+        "seed": 42,
+        "strategy": "random"
+      },
+
+      "t_threshold_scan": {
+        "enabled": true,
+        "height_methods": ["mean", "median", "p75", "mad"],
+        "min_distances_sec": [0.05, 0.1, 0.2]
+      },
+
+      "_comment_unified": "New unified sensitivity analysis options (v1.1.0)",
+      "use_unified": true,
+      "ts_statistics": "basic",
+      "include_duration": true,
+      "validate": true,
+      "fail_on_validation_error": false,
+
+      "ml_comparison": {
+        "_comment": "Compare ML analyzer results (BirdNET/YAMNet) across variants",
+        "enabled": false,
+        "analyzers": ["birdnet", "yamnet"],
+        "metrics": ["species_jaccard", "top_species_match", "confidence_mean_delta"]
+      },
+
+      "dtw_comparison": {
+        "_comment": "Use DTW for time series comparison instead of correlation",
+        "enabled": false,
+        "method": "fast",
+        "window_ratio": 0.1,
+        "normalization": "zscore",
+        "ts_columns": ["tempogram", "dissonance", "novelty"]
+      },
+
+      "stability_rating": {
+        "_comment": "Auto-rate variant stability: Excellent/Good/Marginal/Poor",
+        "enabled": true,
+        "primary_metrics": ["T_event_density", "F12_5_raw", "NDSI", "ACI"],
+        "thresholds": {
+          "excellent_corr": 0.98,
+          "good_corr": 0.95,
+          "marginal_corr": 0.90
+        }
+      },
+
+      "visualization": {
+        "_comment": "Generate sensitivity dashboard and plots",
+        "enabled": true,
+        "generate_dashboard": true,
+        "generate_detail_plots": false,
+        "output_format": "png",
+        "dpi": 150
+      }
+    },
+    "collinearity": {
+      "enabled": true,
+      "h_col": "F12_5_raw",
+      "t_col": "T_event_density",
+      "control_cols": ["duration_s"],
+      "extended_controls": {
+        "enabled": true,
+        "cols": ["LEQf", "MEANf", "VARf"]
+      },
+      "n_cv_folds": 5
+    }
+  }
+}

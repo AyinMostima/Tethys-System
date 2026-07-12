@@ -1,0 +1,86 @@
+{
+  "_meta": {
+    "name": "Quick Scan",
+    "description": "Minimal analysis for rapid preview. Only essential acoustic indices with minimal processing.",
+    "version": "1.0.0",
+    "use_case": "Quick data preview, testing, rapid assessment"
+  },
+  "input": {
+    "audio_dir": "./data/origin/Data/",
+    "file_extension": ".wav"
+  },
+  "global": {
+    "device": "cpu",
+    "gain": 42,
+    "vadc": 2,
+    "sensitivity": -35.0,
+    "lat": 31.2304,
+    "lon": 121.4737,
+    "denoising": {
+      "enabled": false
+    },
+    "checkpoint_path": "tethys_checkpoint.json",
+    "failed_files_checkpoint": "tethys_failed_files.json",
+    "batch_size": 500,
+    "batch_output_format": "pkl"
+  },
+  "analyzer": {
+    "chroma": {
+      "backend": "librosa_chroma_stft",
+      "n_fft": 4096,
+      "hop_length": 2048,
+      "window": "hann",
+      "center": true,
+      "f_ref": 440.0,
+      "norm": null
+    },
+    "acoustic": {
+      "enabled": true,
+      "include_per_bin_indices": false,
+      "temporal": {
+        "db_threshold": 3,
+        "reject_duration": 0.01
+      },
+      "spectrogram": {
+        "window": "hann",
+        "nperseg": 1024,
+        "noverlap_ratio": 0.5
+      },
+      "frequency_limits": {
+        "low": [0, 1500],
+        "mid": [1500, 8000],
+        "high": [8000, 20000]
+      },
+      "mask": {
+        "param1": 6,
+        "param2": 0.5
+      },
+      "r_compatible": "soundecology",
+      "verbose": false
+    },
+    "yamnet": {
+      "enabled": false
+    },
+    "chord": {
+      "enabled": false
+    },
+    "birdnet": {
+      "enabled": false
+    },
+    "musical": {
+      "enabled": false
+    },
+    "dissonance": {
+      "enabled": false
+    },
+    "tempo": {
+      "enabled": false
+    },
+    "eventfulness": {
+      "enabled": false
+    },
+    "harmonic_topology": {
+      "enabled": false
+    }
+  }
+}

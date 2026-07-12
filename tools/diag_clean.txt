@@ -1,0 +1,23 @@
+File: S4A16359_20220609_043000.wav, dur=60.0s
+Chroma: (12, 2584), T=2584
+sim shape: (24, 2584)
+sim stats: min=0.1262 max=0.7753 mean=0.5306
+Argmax: unique=24, changes=1227
+Top1-Top2 gap: min=0.000001 max=0.073503 median=0.008796
+Top1: median=0.6248
+Top2: median=0.6141
+Chord distribution: {0: 685, 12: 448, 19: 184, 17: 179, 16: 151}
+Dominant: chord_idx=0 (C), 685/2584 frames (26.5%)
+Softmax T=0.1: median(max_p)=0.089729, median(gap)=0.007698, median(entropy)=3.0561/3.1781
+Softmax T=0.5: median(max_p)=0.049597, median(gap)=0.000870, median(entropy)=3.1728/3.1781
+Softmax T=1.0: median(max_p)=0.045520, median(gap)=0.000397, median(entropy)=3.1767/3.1781
+Softmax T=2.0: median(max_p)=0.043564, median(gap)=0.000191, median(entropy)=3.1777/3.1781
+HMM p=0.85 T=0.5: changes=5, unique=4
+HMM p=0.85 T=1.0: changes=0, unique=1
+HMM p=0.85 T=2.0: changes=0, unique=1
+HMM p=0.9 T=0.5: changes=4, unique=3
+HMM p=0.9 T=1.0: changes=0, unique=1
+HMM p=0.9 T=2.0: changes=0, unique=1
+HMM p=0.95 T=0.5: changes=2, unique=2
+HMM p=0.95 T=1.0: changes=0, unique=1
+HMM p=0.95 T=2.0: changes=0, unique=1

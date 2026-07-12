@@ -1,0 +1,532 @@
+{
+  "_meta": {
+    "name": "Harmonic Niche Sensitivity Analysis",
+    "description": "Dedicated sensitivity config for paper Part 4: parameter multiverse, noise robustness, stability rating. Uses 20% random subset for efficiency.",
+    "version": "1.0.0",
+    "base_config": "harmonic_niche_config.json",
+    "use_case": "Robustness verification, parameter optimization, SI Table generation"
+  },
+  "input": {
+    "audio_dir": "./data/origin/Data/",
+    "file_extension": ".wav"
+  },
+  "global": {
+    "device": "cpu",
+    "gain": 42,
+    "vadc": 2,
+    "sensitivity": -35.0,
+    "lat": 31.2304,
+    "lon": 121.4737,
+    "denoising": {
+      "enabled": false
+    },
+    "checkpoint_path": "tethys_sensitivity_checkpoint.json",
+    "failed_files_checkpoint": "tethys_sensitivity_failed.json",
+    "batch_size": 128,
+    "batch_output_format": "pkl",
+    "processing": {
+      "num_workers": 32
+    }
+  },
+  "analyzer": {
+    "chroma": {
+      "backend": "librosa_chroma_stft",
+      "n_fft": 4096,
+      "hop_length": 2048,
+      "window": "hann",
+      "center": true,
+      "f_ref": 440.0,
+      "norm": null
+    },
+    "acoustic": {
+      "enabled": true,
+      "include_per_bin_indices": false,
+      "temporal": {
+        "db_threshold": 3,
+        "reject_duration": 0.01
+      },
+      "spectrogram": {
+        "window": "hann",
+        "nperseg": 1024,
+        "noverlap_ratio": 0.5
+      },
+      "frequency_limits": {
+        "low": [0, 2000],
+        "mid": [2000, 11000],
+        "high": [11000, 20000]
+      },
+      "mask": {
+        "param1": 6,
+        "param2": 0.5
+      },
+      "r_compatible": "soundecology",
+      "verbose": false
+    },
+    "yamnet": {
+      "enabled": true,
+      "include_top_classes": true,
+      "include_all_scores": false,
+      "include_embeddings": false,
+      "parameters": {
+        "top_k": 5,
+        "confidence_threshold": 0.1,
+        "max_segments": 30
+      }
+    },
+    "chord": {
+      "enabled": true,
+      "outputs": {
+        "include_matrices": false,
+        "include_details": false,
+        "include_summary": true,
+        "include_sequence": false
+      },
+      "smoothing": {
+        "_smoothing_methods": "median | gaussian | mean | exponential",
+        "enabled": true,
+        "method": "median",
+        "window": 5,
+        "post_argmax_window": 21,
+        "enable_gap_bridging": true
+      },
+      "pitch_tracking": {
+        "enabled": false,
+        "threshold_method": "otsu",
+        "threshold_value": 1.0
+      },
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 2048,
+        "win_length": 2048,
+        "window": "hann",
+        "center": true
+      },
+      "filtering": {
+        "enabled": true,
+        "highpass_cutoff": 150,
+        "lowpass_cutoff": 11000,
+        "filter_order": 4
+      },
+      "tuning": {
+        "reference_frequency": 440.0
+      },
+      "template": {
+        "harmonic_decay": 0.6,
+        "include_nonchord": false
+      },
+      "hmm": {
+        "enabled": true,
+        "self_transition_prob": 0.9,
+        "observation_method": "softmax",
+        "observation_temperature": 0.5,
+        "initial_distribution": "uniform",
+        "enable_diagnostics": false
+      },
+      "compute_fourier_balance": false
+    },
+    "birdnet": {
+      "enabled": true,
+      "parameters": {
+        "min_confidence": 0.1,
+        "max_detections": 10,
+        "overlap": 0.5
+      },
+      "include_time_info": true,
+      "include_all_detections": true,
+      "aggregate_method": "confidence"
+    },
+    "musical": {
+      "enabled": true,
+      "include_key": true,
+      "include_tempo": false,
+      "include_onsets": true,
+      "parameters": {
+        "fps_tempo": 100,
+        "fps_onset": 100,
+        "onset_peak_threshold": 0.5,
+        "onset_pre_avg": 0.1,
+        "onset_post_avg": 0.1
+      }
+    },
+    "dissonance": {
+      "enabled": true,
+      "fft": {
+        "hop_length": 2048,
+        "n_fft": 4096
+      },
+      "dissonance_function": {
+        "sigma": 15,
+        "peak_frequency": 33
+      },
+      "peak_detection": {
+        "threshold_ratio": 0.1,
+        "delta_ratio": 0.5,
+        "pre_max": 10,
+        "post_max": 10,
+        "pre_avg": 10,
+        "post_avg": 10,
+        "wait": 5
+      },
+      "analysis": {
+        "include_time_series": false,
+        "include_statistics": true,
+        "normalize_output": true
+      }
+    },
+    "tempo": {
+      "enabled": false,
+      "_comment": "Disabled: large tempogram matrices"
+    },
+    "eventfulness": {
+      "enabled": true,
+      "novelty": {
+        "frontend": "pcen",
+        "stft": {
+          "n_fft": 2048,
+          "hop_length": 256,
+          "window": "hann",
+          "center": false
+        },
+        "pcen": {
+          "gain": 0.98,
+          "bias": 2.0,
+          "power": 0.5,
+          "time_constant": 0.4,
+          "eps": 1e-6
+        },
+        "power": 2.0,
+        "log_gamma": 10.0,
+        "smooth_frames": 3,
+        "normalize": true,
+        "coverage_eps": 0.001
+      },
+      "peaks": {
+        "height_method": "mean",
+        "height_fixed": null,
+        "height_scale": 1.0,
+        "min_distance_sec": 0.1,
+        "prominence": null
+      }
+    },
+    "harmonic_topology": {
+      "enabled": true,
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 2048,
+        "window": "hann",
+        "center": false
+      },
+      "pcset": {
+        "f_ref": 440.0,
+        "f_min": 55.0,
+        "f_max": 11000.0,
+        "rounding": "nearest"
+      },
+      "chroma": {
+        "power": 2.0,
+        "log_gamma": null
+      },
+      "aggregation": "frame_robust",
+      "norm": "l2",
+      "semitone_shift": 0,
+      "h_delta_zscore": false,
+      "trim_ratio": 0.1,
+      "quality_gating": {
+        "enabled": true,
+        "spectral_flatness_threshold": 0.8,
+        "topK_mass_threshold": 0.4,
+        "topK": 3
+      },
+      "balances": [1, 3, 4, 5],
+      "output": {
+        "include_raw": true,
+        "include_normalized": true,
+        "include_h_metrics": true,
+        "include_thp_tmi": false,
+        "include_reliability_flag": true,
+        "include_qc_metrics": true,
+        "include_stability_metrics": false
+      }
+    },
+    "tonnetz": {
+      "enabled": true,
+      "_comment": "Neo-Riemannian dual-track analysis for sensitivity studies",
+      "enable_semantic_analysis": true,
+      "enable_signal_analysis": true,
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 1024,
+        "n_chroma": 12
+      },
+      "semantic": {
+        "frame_rate": 10,
+        "centroid_window": 50,
+        "path_smoothing": 3,
+        "hmm_transition_probability": 0.5,
+        "post_argmax_window": 21
+      },
+      "output": {
+        "include_triads": false,
+        "include_similarities": false,
+        "include_transformations": false,
+        "include_weighted_metrics": true,
+        "include_signal_raw": false,
+        "include_dual_track_diagnostics": false
+      }
+    }
+  },
+
+  "analysis": {
+    "sensitivity": {
+      "enabled": true,
+      "method": "grid",
+      "compute_ci": true,
+      "output_dir": "output/sensitivity_results",
+      "max_variants": 40,
+
+      "indices": {
+        "_comment": "Paper core metrics for stability tracking",
+        "include_all": false,
+        "include": [
+          "NDSI",
+          "ACI",
+          "ADI",
+          "BI",
+          "Hf",
+          "LEQf",
+          "AnthroEnergy",
+          "BioEnergy",
+          "F12_1_raw",
+          "F12_3_raw",
+          "F12_4_raw",
+          "F12_5_raw",
+          "F12_1_norm",
+          "F12_3_norm",
+          "F12_4_norm",
+          "F12_5_norm",
+          "H_tonal_energy",
+          "T_event_density",
+          "T_n_events",
+          "T_novelty_energy",
+          "chord_entropy",
+          "chord_turnover",
+          "major_minor_ratio",
+          "dissonance_mean",
+          "dissonance_std",
+          "dissonance_max",
+          "onset_count",
+          "onset_rate",
+          "tonnetz_hmm_harmonic_path_length",
+          "tonnetz_hmm_centroid_stability",
+          "tonnetz_hmm_tonal_area",
+          "tonnetz_hmm_n_transformations",
+          "tonnetz_med_harmonic_path_length",
+          "tonnetz_med_centroid_stability",
+          "tonnetz_med_tonal_area",
+          "tonnetz_med_n_transformations",
+          "tonnetz_med_change_rate_hz",
+          "tonnetz_weighted_path_length",
+          "tonnetz_weighted_centroid_stability",
+          "tonnetz_signal_complexity",
+          "tonnetz_signal_trajectory_length"
+        ],
+        "categories": {
+          "soundscape_core": ["NDSI", "BI", "AnthroEnergy", "BioEnergy", "rBA"],
+          "entropy": [
+            "Hf",
+            "Ht",
+            "H_Havrda",
+            "H_Renyi",
+            "H_pairedShannon",
+            "H_gamma",
+            "H_GiniSimpson"
+          ],
+          "complexity": ["ACI", "TFSD", "RAOQ", "AGI"],
+          "diversity": ["ADI", "AEI"],
+          "harmonic_topology": [
+            "F12_1_raw",
+            "F12_3_raw",
+            "F12_4_raw",
+            "F12_5_raw",
+            "H_tonal_energy"
+          ],
+          "eventfulness": ["T_event_density", "T_n_events", "T_novelty_energy"],
+          "chord": ["chord_entropy", "chord_turnover", "major_minor_ratio"],
+          "dissonance": ["dissonance_mean", "dissonance_std", "dissonance_max"],
+          "rhythm": ["onset_count", "onset_rate"],
+          "temporal": [
+            "ZCR",
+            "MEANt",
+            "VARt",
+            "SKEWt",
+            "KURTt",
+            "ACTtFraction",
+            "ACTtCount"
+          ],
+          "spectral": [
+            "MEANf",
+            "VARf",
+            "SKEWf",
+            "KURTf",
+            "LEQf",
+            "SNRf",
+            "BGNf"
+          ],
+          "tonnetz": [
+            "tonnetz_hmm_harmonic_path_length",
+            "tonnetz_hmm_centroid_stability",
+            "tonnetz_hmm_tonal_area",
+            "tonnetz_hmm_n_transformations",
+            "tonnetz_med_harmonic_path_length",
+            "tonnetz_med_centroid_stability",
+            "tonnetz_med_tonal_area",
+            "tonnetz_med_n_transformations",
+            "tonnetz_med_change_rate_hz",
+            "tonnetz_weighted_path_length",
+            "tonnetz_weighted_centroid_stability",
+            "tonnetz_signal_complexity",
+            "tonnetz_signal_trajectory_length"
+          ]
+        },
+        "use_categories": []
+      },
+
+      "noise_robustness": {
+        "_comment": "Optimized: 3 SNR x 2 noise types x 2 trials = 12 variants (was 45)",
+        "enabled": true,
+        "snr_levels_db": [30, 15, 5],
+        "noise_types": ["white", "pink"],
+        "n_trials": 2,
+        "seed": 42
+      },
+
+      "parameter_grid": {
+        "_optimization_note": "OAT (One-At-a-Time) design: each param varied independently while others stay at baseline. Total combos per analyzer = sum of (values-1) per param, not product. This reduces total from ~200+ Cartesian variants to ~30 targeted variants.",
+
+        "_comment_4_1A": "Section 4.1A: STFT window/hop sensitivity",
+        "acoustic": {
+          "spectrogram.nperseg": [1024, 2048, 4096],
+          "spectrogram.noverlap_ratio": [0.25, 0.5, 0.75],
+          "frequency_limits.low": [
+            [0, 1500],
+            [0, 2000],
+            [0, 3000]
+          ]
+        },
+        "harmonic_topology": {
+          "_comment": "chroma.power LOCKED at 2.0; test FFT and aggregation",
+          "stft.n_fft": [2048, 4096, 8192],
+          "aggregation": ["global_sum", "frame_mean", "frame_robust"],
+          "norm": ["l2", "max"]
+        },
+        "eventfulness": {
+          "peaks.height_scale": [0.5, 1.0, 2.0],
+          "peaks.min_distance_sec": [0.05, 0.1, 0.2],
+          "novelty.log_gamma": [5.0, 10.0, 50.0]
+        },
+
+        "_comment_4_1B": "Section 4.1B: ML classifier thresholds",
+        "birdnet": {
+          "parameters.min_confidence": [0.1, 0.3, 0.5]
+        },
+        "yamnet": {
+          "parameters.confidence_threshold": [0.05, 0.1, 0.3]
+        },
+
+        "_comment_4_1C": "Section 4.1C: Chord recognition",
+        "chord": {
+          "template.harmonic_decay": [0.4, 0.6, 0.8],
+          "hmm.self_transition_prob": [0.85, 0.95],
+          "filtering.highpass_cutoff": [80, 150, 300]
+        },
+
+        "_comment_4_1E": "Section 4.1E: Dissonance",
+        "dissonance": {
+          "dissonance_function.sigma": [10, 15, 30],
+          "fft.n_fft": [2048, 4096]
+        },
+
+        "_comment_4_1F": "Section 4.1F: Tonnetz",
+        "tonnetz": {
+          "semantic.hmm_transition_probability": [0.3, 0.5, 0.9],
+          "semantic.centroid_window": [20, 50, 200]
+        }
+      },
+
+      "subset": {
+        "_comment": "5-10% subset is sufficient for sensitivity (300-800 files per site). 20% was overkill.",
+        "percent": 5,
+        "seed": 42,
+        "strategy": "random"
+      },
+
+      "t_threshold_scan": {
+        "_comment": "Dedicated T-metric threshold scan across all peak detection methods",
+        "enabled": true,
+        "height_methods": ["mean", "median", "p75", "mad"],
+        "min_distances_sec": [0.05, 0.1, 0.2]
+      },
+
+      "_comment_unified": "Unified sensitivity analysis (v1.1.0)",
+      "use_unified": true,
+      "ts_statistics": "basic",
+      "include_duration": true,
+      "validate": true,
+      "fail_on_validation_error": false,
+
+      "ml_comparison": {
+        "_comment": "Compare BirdNET/YAMNet results across confidence threshold variants",
+        "enabled": true,
+        "analyzers": ["birdnet", "yamnet"],
+        "metrics": [
+          "species_jaccard",
+          "top_species_match",
+          "confidence_mean_delta"
+        ]
+      },
+
+      "stability_rating": {
+        "_comment": "Auto-rate variant stability: Excellent/Good/Marginal/Poor",
+        "enabled": true,
+        "primary_metrics": [
+          "T_event_density",
+          "F12_5_raw",
+          "F12_4_raw",
+          "NDSI",
+          "ACI",
+          "BI",
+          "chord_entropy",
+          "dissonance_mean",
+          "onset_rate"
+        ],
+        "thresholds": {
+          "excellent_corr": 0.98,
+          "good_corr": 0.95,
+          "marginal_corr": 0.9
+        }
+      },
+
+      "visualization": {
+        "_comment": "Generate sensitivity dashboard and plots",
+        "enabled": true,
+        "generate_dashboard": true,
+        "generate_detail_plots": false,
+        "output_format": "png",
+        "dpi": 150
+      }
+    },
+
+    "collinearity": {
+      "_comment": "H-T orthogonality validation with partial correlation (paper Section 4.3)",
+      "enabled": true,
+      "h_col": "F12_5_raw",
+      "t_col": "T_event_density",
+      "control_cols": ["duration_s"],
+      "extended_controls": {
+        "enabled": true,
+        "cols": ["LEQf", "MEANf", "VARf", "NDSI", "ACI"]
+      },
+      "n_cv_folds": 5
+    }
+  }
+}

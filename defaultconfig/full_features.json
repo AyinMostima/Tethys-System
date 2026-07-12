@@ -1,0 +1,239 @@
+{
+  "_meta": {
+    "name": "Full Features Analysis",
+    "description": "Complete feature extraction with ALL analyzers enabled. WARNING: Large output files (~400MB per batch).",
+    "version": "1.0.0",
+    "use_case": "Comprehensive exploratory analysis, feature selection, machine learning pipelines"
+  },
+  "input": {
+    "audio_dir": "./data/origin/Data/",
+    "file_extension": ".wav"
+  },
+  "global": {
+    "device": "cpu",
+    "gain": 42,
+    "vadc": 2,
+    "sensitivity": -35.0,
+    "lat": 31.2304,
+    "lon": 121.4737,
+    "denoising": {
+      "enabled": false
+    },
+    "checkpoint_path": "tethys_checkpoint.json",
+    "failed_files_checkpoint": "tethys_failed_files.json",
+    "batch_size": 50,
+    "batch_output_format": "pkl"
+  },
+  "analyzer": {
+    "chroma": {
+      "backend": "librosa_chroma_stft",
+      "n_fft": 4096,
+      "hop_length": 2048,
+      "window": "hann",
+      "center": true,
+      "f_ref": 440.0,
+      "norm": null
+    },
+    "acoustic": {
+      "enabled": true,
+      "include_per_bin_indices": true,
+      "temporal": {
+        "db_threshold": 3,
+        "reject_duration": 0.01
+      },
+      "spectrogram": {
+        "window": "hann",
+        "nperseg": 1024,
+        "noverlap_ratio": 0.5
+      },
+      "frequency_limits": {
+        "low": [0, 1500],
+        "mid": [1500, 8000],
+        "high": [8000, 20000]
+      },
+      "mask": {
+        "param1": 6,
+        "param2": 0.5
+      },
+      "r_compatible": "soundecology",
+      "verbose": false
+    },
+    "yamnet": {
+      "enabled": true,
+      "include_top_classes": true,
+      "include_all_scores": false,
+      "include_embeddings": true,
+      "parameters": {
+        "top_k": 10,
+        "confidence_threshold": 0.1,
+        "max_segments": 100
+      }
+    },
+    "chord": {
+      "enabled": true,
+      "pitch_tracking": {
+        "enabled": true,
+        "threshold_method": "otsu",
+        "threshold_value": 1.0,
+        "smoothing_method": "median",
+        "smoothing_window": 5,
+        "enable_gap_bridging": true
+      },
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 512,
+        "win_length": 2048,
+        "window": "hann",
+        "center": true
+      },
+      "filtering": {
+        "enabled": false,
+        "highpass_cutoff": 100,
+        "lowpass_cutoff": 10000,
+        "filter_order": 4
+      },
+      "tuning": {
+        "reference_frequency": 440.0
+      },
+      "template": {
+        "harmonic_decay": 0.9,
+        "include_nonchord": false
+      },
+      "hmm": {
+        "enabled": true,
+        "target_chord_duration_sec": 2.0,
+        "self_transition_prob": null,
+        "observation_method": "softmax",
+        "observation_temperature": 1.0,
+        "initial_distribution": "uniform"
+      },
+      "pcset": {
+        "f_min": 55.0,
+        "f_max": 1760.0,
+        "rounding": "nearest"
+      },
+      "chroma_backend": "librosa_chroma_stft",
+      "compute_fourier_balance": true
+    },
+    "birdnet": {
+      "enabled": true,
+      "parameters": {
+        "min_confidence": 0.1,
+        "max_detections": 10,
+        "overlap": 0
+      },
+      "include_time_info": true,
+      "include_all_detections": false,
+      "aggregate_method": "confidence"
+    },
+    "musical": {
+      "enabled": true,
+      "include_key": true,
+      "include_tempo": true,
+      "include_onsets": true,
+      "parameters": {
+        "fps_tempo": 100,
+        "fps_onset": 100,
+        "onset_peak_threshold": 0.5,
+        "onset_pre_avg": 0.1,
+        "onset_post_avg": 0.1
+      }
+    },
+    "dissonance": {
+      "enabled": true,
+      "fft": {
+        "hop_length": 2048,
+        "n_fft": 4096
+      },
+      "dissonance_function": {
+        "sigma": 15,
+        "peak_frequency": 33
+      },
+      "peak_detection": {
+        "threshold_ratio": 0.1,
+        "delta_ratio": 0.5,
+        "pre_max": 10,
+        "post_max": 10,
+        "pre_avg": 10,
+        "post_avg": 10,
+        "wait": 5
+      },
+      "analysis": {
+        "include_time_series": true,
+        "include_statistics": true,
+        "normalize_output": true
+      }
+    },
+    "tempo": {
+      "enabled": true,
+      "n_fft": 1024,
+      "hop_length": 256,
+      "gamma_spectral": 100.0,
+      "gamma_complex": 10.0,
+      "local_average_frames_spectral": 10,
+      "local_average_frames_complex": 40,
+      "normalize": true,
+      "tempogram_window_length": 500,
+      "tempogram_hop_length": 10,
+      "tempo_min": 30,
+      "tempo_max": 600,
+      "tempogram_autocorr_norm": false,
+      "plp_peak_prominence": 0.02,
+      "plp_peak_distance": null,
+      "plp_tempo_constrained": false,
+      "plp_tempo_constrained_min": 60,
+      "plp_tempo_constrained_max": 200
+    },
+    "eventfulness": {
+      "enabled": true,
+      "novelty": {
+        "stft": {
+          "n_fft": 2048,
+          "hop_length": 256,
+          "window": "hann",
+          "center": false
+        },
+        "power": 2.0,
+        "log_gamma": 10.0,
+        "smooth_frames": 3,
+        "normalize": true
+      },
+      "peaks": {
+        "height_method": "mean",
+        "height_fixed": null,
+        "height_scale": 1.0,
+        "min_distance_sec": 0.1,
+        "prominence": null
+      }
+    },
+    "harmonic_topology": {
+      "enabled": true,
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 2048,
+        "window": "hann",
+        "center": false
+      },
+      "pcset": {
+        "f_ref": 440.0,
+        "f_min": 55.0,
+        "f_max": null,
+        "rounding": "nearest"
+      },
+      "chroma": {
+        "power": 2.0,
+        "log_gamma": null
+      },
+      "aggregation": "global_sum",
+      "norm": "max",
+      "semitone_shift": 0,
+      "h_delta_zscore": false,
+      "balances": [1, 2, 3, 4, 5, 6],
+      "output": {
+        "include_raw": true,
+        "include_normalized": true,
+        "include_h_metrics": true
+      }
+    }
+  }
+}

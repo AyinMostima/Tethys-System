@@ -1,0 +1,56 @@
+# File: requirements.txt
+#
+# Description: This file lists the run-time dependencies for the project.
+# It should be installed using `pip install -r requirements.txt`.
+# The presence of a pyproject.toml file in the same directory ensures that
+# build-time dependencies are handled correctly before these are installed.
+
+# == Core Scientific & Data Handling Libraries ==
+numpy==1.23.5         # Foundational package for scientific computing. Pinned to a more compatible version with numba.
+pandas==2.3.1          # High-performance, easy-to-use data structures and data analysis tools.
+scipy==1.13.1          # Fundamental library for scientific and technical computing.
+scikit-learn==1.6.1
+
+# == Audio & Soundscape Processing ==
+birdnetlib==0.18.0     # A library for using the BirdNET bird sound identification model.
+joblib==1.4.2          # For lightweight pipelining and parallel computing, used by audio libs.
+librosa==0.11.0        # A python package for music and audio analysis.
+madmom==0.16.1         # An audio signal processing library with a focus on music information retrieval.
+resampy==0.4.3         # Efficient audio signal resampling.
+soundfile==0.13.1      # Library to read and write sound files.
+scikit-maad==1.5.1
+scikit-image==0.24.0
+
+# == Bayesian Optimization ==
+scikit-optimize>=0.9.0  # Gaussian Process-based Bayesian optimization for sensitivity analysis.
+SALib>=1.4.7  # Sensitivity Analysis Library for Sobol, Morris, and other global methods.
+
+# == Machine Learning & GPU Acceleration ==
+# Note: For torch, it's highly recommended for users to install it manually first following the official
+# PyTorch website instructions (https://pytorch.org/get-started/locally/) to get the correct
+# version for their specific CUDA/CPU setup. The versions below are for reference.
+torch==2.3.1
+torchaudio==2.3.1
+torchvision==0.18.1
+torch_vggish_yamnet==0.2.1
+
+# == Performance & Compilation ==
+numba==0.60.0           # Just-In-Time (JIT) compiler for Python code, often used with numpy.
+
+# == Plotting & Visualization ==
+adjustText==1.3.0      # For automatically adjusting text position in matplotlib plots.
+matplotlib==3.9.0      # A comprehensive library for creating static, animated, and interactive visualizations.
+PyYAML
+seaborn
+
+# == Utilities & Framework ==
+openpyxl==3.1.5        # For reading and writing Excel xlsx/xlsm files (used by pandas).
+tqdm==4.67.1           # A fast, extensible progress bar for loops and CLI.
+filelock==3.18.0       # A platform independent file lock.
+setuptools==70.2.0     # Required for package installation and management.
+
+
+# == Testing Framework ==
+pytest==7.4.4          # A framework that makes it easy to write small, readable tests.
+pytest-cov==5.0.0 
+
