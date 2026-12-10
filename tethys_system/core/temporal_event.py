@@ -223,9 +223,25 @@ def pick_peaks(nov: np.ndarray, feature_rate_hz: float, pp: PeakPickingParams) -
         Indices of detected peaks
     """
     import librosa
-    
+
+    nov = np.asarray(nov, dtype=float)
+
+    # A novelty curve with no variation carries no events. The mean/median
+    # thresholds collapse to delta=0 there, and librosa's acceptance test
+    # (x[n] >= local_mean + delta) is then satisfied by every frame of a
+    # constant array, so peak_pick emitted one "event" every `wait` frames.
+    # Digital silence and dead channels therefore scored the highest event
+    # density in the dataset -- the exact inverse of the truth. Report none.
+    if nov.size == 0 or not np.all(np.isfinite(nov)) or np.ptp(nov) <= 0.0:
+        return np.zeros(0, dtype=np.int64)
+
     # Compute threshold height
     h = _height(nov, pp.height_method, pp.height_fixed) * float(pp.height_scale)
+
+    # A non-positive threshold has the same degenerate effect as the constant
+    # case above: it accepts every local plateau.
+    if not np.isfinite(h) or h <= 0.0:
+        return np.zeros(0, dtype=np.int64)
     
     # Convert time-based parameters to frames
     min_distance_frames = max(1, int(round(float(pp.min_distance_sec) * float(feature_rate_hz))))

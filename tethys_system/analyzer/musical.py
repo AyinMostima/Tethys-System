@@ -79,13 +79,10 @@ class MusicalAnalyzer(BaseAnalyzer):
             return pd.DataFrame(empty_results)
             
         except Exception as e:
-            print(f"Error in musical analysis: {e}")
-            # Return empty results based on what was requested
-            empty_results = {}
-            if include_key:
-                empty_results['Key'] = [None]
-            if include_tempo:
-                empty_results['Tempo_Estimates'] = [None]
-            if include_onsets:
-                empty_results['Onsets'] = [None]
-            return pd.DataFrame(empty_results)
+            # Returning an all-None frame here made the failure indistinguishable
+            # from a successful analysis that found nothing: the orchestrator saw
+            # a non-empty result, recorded the file as processed, and never
+            # retried it. Propagate so the file lands in the failed checkpoint.
+            raise RuntimeError(
+                f"Musical analysis failed for {self.audio_path}: {e}"
+            ) from e

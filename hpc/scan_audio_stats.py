@@ -13,7 +13,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # ===== Modify this path =====
-ROOT_PATH = r"/lustre/home/acct-yinshan/yinshan/voice2025"
+ROOT_PATH = r"/path/to/soundscape_data"
 
 # Audio extensions to count
 AUDIO_EXTENSIONS = frozenset({".wav", ".mp3", ".flac", ".ogg", ".aac", ".wma", ".m4a"})

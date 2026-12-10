@@ -11,8 +11,8 @@ import os
 import shutil
 
 # ===== Modify these paths and options =====
-TARGET_ROOT = r"/lustre/home/acct-yinshan/yinshan/voice2024"
-SOURCE_DIR = r"/lustre/home/acct-yinshan/yinshan/toolprogram/testandrun/新系统配置文件/"
+TARGET_ROOT = r"/path/to/soundscape_data"
+SOURCE_DIR = r"/path/to/tethys-dynamics/hpc/harmonic_niche/"
 
 # True  = overwrite existing files in target subdirectories
 # False = skip files that already exist (only copy new/missing files)

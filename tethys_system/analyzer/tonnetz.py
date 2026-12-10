@@ -12,6 +12,8 @@ from typing import List, Tuple, Dict, Optional, Any
 from pathlib import Path
 import warnings
 
+from scipy.spatial import QhullError
+
 from .base import BaseAnalyzer
 
 
@@ -478,8 +480,10 @@ class TonnetzAnalyzer(BaseAnalyzer):
                 from scipy.spatial import ConvexHull
                 hull = ConvexHull(centroids)
                 tonal_area = hull.volume  # In 2D, volume is area
-            except:
-                # Fallback to variance-based area
+            except QhullError:
+                # Degenerate point set (collinear/coincident centroids) has no
+                # hull; variance is the documented substitute. The bare except
+                # this replaces also caught MemoryError and KeyboardInterrupt.
                 tonal_area = np.var(centroids, axis=0).sum()
         else:
             tonal_area = np.var(centroids, axis=0).sum()
@@ -558,7 +562,7 @@ class TonnetzAnalyzer(BaseAnalyzer):
                 from scipy.spatial import ConvexHull
                 hull = ConvexHull(weighted_centroids)
                 tonal_area = hull.volume
-            except:
+            except QhullError:
                 tonal_area = np.var(weighted_centroids, axis=0).sum()
         else:
             tonal_area = 0
@@ -785,57 +789,10 @@ class TonnetzAnalyzer(BaseAnalyzer):
             return pd.DataFrame([result_dict])
 
         except Exception as e:
-            # Return error result with all expected columns
-            error_result = {
-                'file_path': self.audio_path,
-                'error': str(e),
-                'tonnetz_num_frames': 0,
-            }
-
-            # Add semantic placeholders if enabled
-            if self.enable_semantic:
-                for prefix in ['med', 'hmm']:
-                    error_result.update({
-                        f'tonnetz_{prefix}_dominant_key': 'C',
-                        f'tonnetz_{prefix}_harmonic_path_length': 0,
-                        f'tonnetz_{prefix}_centroid_stability': 0,
-                        f'tonnetz_{prefix}_tonal_area': 0,
-                        f'tonnetz_{prefix}_plr_P': 0,
-                        f'tonnetz_{prefix}_plr_L': 0,
-                        f'tonnetz_{prefix}_plr_R': 0,
-                        f'tonnetz_{prefix}_n_transformations': 0,
-                    })
-                error_result.update({
-                    'tonnetz_weighted_path_length': 0,
-                    'tonnetz_weighted_centroid_stability': 0,
-                    'tonnetz_weighted_tonal_area': 0,
-                })
-                if self.include_triads:
-                    error_result['tonnetz_med_triads'] = []
-                    error_result['tonnetz_hmm_triads'] = []
-                if self.include_transformations:
-                    error_result['tonnetz_med_transformations'] = []
-                    error_result['tonnetz_hmm_transformations'] = []
-                if self.include_similarities:
-                    error_result['tonnetz_major_similarities'] = np.zeros((12, 1))
-                    error_result['tonnetz_minor_similarities'] = np.zeros((12, 1))
-
-            # Add signal placeholders if enabled
-            if self.enable_signal:
-                error_result.update({
-                    'tonnetz_signal_fifth_x': 0.0,
-                    'tonnetz_signal_fifth_y': 0.0,
-                    'tonnetz_signal_minor_x': 0.0,
-                    'tonnetz_signal_minor_y': 0.0,
-                    'tonnetz_signal_major_x': 0.0,
-                    'tonnetz_signal_major_y': 0.0,
-                    'tonnetz_signal_fifth_std': 0.0,
-                    'tonnetz_signal_minor_std': 0.0,
-                    'tonnetz_signal_major_std': 0.0,
-                    'tonnetz_signal_complexity': 0.0,
-                    'tonnetz_signal_trajectory_length': 0.0,
-                })
-                if self.include_signal_raw:
-                    error_result['tonnetz_signal_raw'] = np.zeros((6, 1))
-
-            return pd.DataFrame([error_result]) 
+            # The old handler returned a full row of zeros with
+            # dominant_key='C' -- numerically indistinguishable from a real
+            # result, so a failed file was recorded as processed and its
+            # fabricated 'C' fed straight into key-distribution statistics.
+            raise RuntimeError(
+                f"Tonnetz analysis failed for {self.audio_path}: {e}"
+            ) from e

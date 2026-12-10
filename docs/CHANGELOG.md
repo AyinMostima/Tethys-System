@@ -1,5 +1,42 @@
 # Tethys System Changelog
 
+## v2.1.0 (2026-12-10) -- Tethys Harmony Studio, Scientific Integrity Audit & Sharded HPC Pipeline
+
+### Tethys Harmony Studio (`tethys_harmony_studio/`)
+
+- **Interactive Web Workstation**: FastAPI server and dual-theme (`abyssal_dark` / `manuscript_light`) 60 FPS Canvas + WebAudio frontend with English and Simplified Chinese interface switching.
+- **Prefix-Sum Window Engine**: Multi-resolution waveform pyramid (`L0`/`L1`/`L2`) and $O(1)$ chroma prefix sums supporting five windowing modes (`fixed_sliding`, `beat_aligned`, `event_adaptive`, `harmonic_change_adaptive`, `custom_intervals`) in under 10 ms per re-aggregation.
+- **Tonality and Composition Advisor**: 24 major/minor keys, 7 church modes, 5 pentatonic modes, dual-track HMM/median chords, Neo-Riemannian P/L/R transitions, phase-locked scale recommendations, Forte pitch-class sets, ICV, parsimonious voice leading, and transposition-invariant composition basket.
+- **Composer Studio & Chord Markov Model**: Bidirectional Balance Lab (forward pitch-class weights and inverse $F_1$–$F_6$ solver), sectional arrangement planner, first-order 24-triad Markov chord progression model (Meeus 2000 root-motion rules or MIDI corpus learning), 4-timbre stereo WAV synthesizer, and structured AI composer prompt builder.
+- **Composer Export Suite**: 5-track Standard MIDI with CC 1/11/74/71/73 automation, grand-staff MusicXML 3.1, Reaper and Audition marker CSVs, 4-sheet Excel/CSV/JSON/Markdown cue workbooks, tapered WAV stems, vector publication figures, and MP4 renderer.
+- **Portable Conda Bridge**: Dynamic `tethys-env` discovery (`TETHYS_PYTHON`, `CONDA_PREFIX`, `~/.conda/environments.txt`, `conda info`) with warm JSON-RPC worker dispatch.
+
+### Core Scientific & Pipeline Reliability Fixes (`tethys_system/`)
+
+- **Signal-Processing & Metric Accuracy**:
+  - `core/temporal_event.py`: prevented `T_event_density` saturation on constant/silent signals.
+  - `analyzer/dissonance.py`: validated peak-detection bin spacing against the Helmholtz roughness kernel support.
+  - `analyzer/harmonic_topology_analyzer.py`: computed spectral flatness on the time-averaged PSD so white noise triggers `NOISE_DOMINATED`.
+  - `analyzer/yamnet.py`: applied the square-root magnitude transform expected by YAMNet's log-mel frontend.
+  - `core/pcen.py`: restored frequency-axis `max_size` default (`1`).
+  - `core/tuning_systems.py`: added octave wrap-around to `just` and `pythagorean` pitch-class assignment.
+  - `analyzer/chord.py`: aligned fallback defaults (`harmonic_decay = 0.6`, `smoothing.window = 43`, `hop_length = 512`) with published parameters.
+- **Orchestration, Checkpoints & Config Safety**:
+  - `pipeline/orchestrator.py`: parsed recording timestamps via tail-anchored regex for underscore-bearing device IDs, unified analyzer registration, rejected empty input directories, aligned XLSX merges by column name, and enforced final row-count reconciliation.
+  - `utils/checkpoint.py`: merged batch recording and completion into an atomic `commit_batch` write and preserved valid batch files during recovery.
+  - `utils/config.py`: moved `ConfigNode` to module scope with picklable `ConfigManager.__reduce__` for `joblib`/`loky` multiprocessing and eliminated singleton mutation leaks.
+  - `analyzer/__init__.py`: added lazy module imports via `__getattr__`.
+  - `analyzer/musical.py`, `birdnet.py`, `tonnetz.py`, `acoustic.py`: propagated runtime exceptions into failed-file tracking instead of writing empty placeholder rows; scoped `warnings.filterwarnings` to `maad` and rejected unknown acoustic config keys.
+  - `analysis/sensitivity_runner.py`, `sensitivity_computer.py`: fixed baseline variant deduplication, disambiguated colliding `variant_id` strings, enforced strict nested parameter path validation, and added typed cache-key freezing for sensitivity memoization.
+  - `utils/data_parser.py`, `merger.py`, `traceability.py`: fixed non-RangeIndex row alignment, propagated batch read errors, and appended `-dirty` to modified Git commit hashes.
+
+### Sharded HPC Pipelines (`hpc/`)
+
+- Consolidated cluster deployment suites under ASCII paths: `hpc/ecostation_2026/`, `hpc/global_dataset/`, and `hpc/harmonic_niche/`.
+- Added sharded SLURM array execution, stratified `(device x daypart)` sensitivity sampling, per-site master table assembly, and 49 deployment invariant tests (`tests/ecostation/test_ecostation_pipeline.py`).
+
+---
+
 ## v1.2.0 (2026-02-07) -- Generalized F(N,b), Tuning Systems & Documentation Overhaul
 
 ### Generalized Fourier Balance F(N,b)

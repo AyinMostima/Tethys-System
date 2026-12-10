@@ -1,0 +1,147 @@
+{
+  "_source": "g_2026_site_audio_status.xlsx",
+  "_sheet": "设备明细",
+  "_description": "Shanghai Ecological Station 2026 device -> park/district/gradient map",
+  "devices": {
+    "SH_ZS_01": {
+      "park": "中山公园",
+      "district": "长宁区",
+      "urban_gradient": "中心城区（外环内）",
+      "expected_wav_count": 0,
+      "audio_status": "暂无音频"
+    },
+    "SH_GQ_01": {
+      "park": "共青国家森林公园",
+      "district": "杨浦区",
+      "urban_gradient": "中心城区（外环内）",
+      "expected_wav_count": 19128,
+      "audio_status": "有音频"
+    },
+    "SH_SJ_01": {
+      "park": "世纪公园",
+      "district": "浦东新区",
+      "urban_gradient": "中心城区（外环内）",
+      "expected_wav_count": 19127,
+      "audio_status": "有音频"
+    },
+    "SH_SJ_02": {
+      "park": "世纪公园",
+      "district": "浦东新区",
+      "urban_gradient": "中心城区（外环内）",
+      "expected_wav_count": 19127,
+      "audio_status": "有音频"
+    },
+    "SH_JH_CZ01": {
+      "park": "金海湿地公园",
+      "district": "浦东新区",
+      "urban_gradient": "近郊（外环-郊环）",
+      "expected_wav_count": 0,
+      "audio_status": "暂无音频"
+    },
+    "SH_JH_CZ02": {
+      "park": "金海湿地公园",
+      "district": "浦东新区",
+      "urban_gradient": "近郊（外环-郊环）",
+      "expected_wav_count": 0,
+      "audio_status": "暂无音频"
+    },
+    "SH_JH_CZ03": {
+      "park": "金海湿地公园",
+      "district": "浦东新区",
+      "urban_gradient": "近郊（外环-郊环）",
+      "expected_wav_count": 0,
+      "audio_status": "暂无音频"
+    },
+    "SH_JH_CZ04": {
+      "park": "金海湿地公园",
+      "district": "浦东新区",
+      "urban_gradient": "近郊（外环-郊环）",
+      "expected_wav_count": 0,
+      "audio_status": "暂无音频"
+    },
+    "SH_JH_01": {
+      "park": "金海湿地公园",
+      "district": "浦东新区",
+      "urban_gradient": "近郊（外环-郊环）",
+      "expected_wav_count": 9407,
+      "audio_status": "有音频"
+    },
+    "SH_JH_02": {
+      "park": "金海湿地公园",
+      "district": "浦东新区",
+      "urban_gradient": "近郊（外环-郊环）",
+      "expected_wav_count": 9403,
+      "audio_status": "有音频"
+    },
+    "XS01": {
+      "park": "余山国家森林公园（薛山）",
+      "district": "松江区",
+      "urban_gradient": "近郊（外环-郊环）",
+      "expected_wav_count": 14857,
+      "audio_status": "有音频"
+    },
+    "XS02": {
+      "park": "余山国家森林公园（薛山）",
+      "district": "松江区",
+      "urban_gradient": "近郊（外环-郊环）",
+      "expected_wav_count": 14719,
+      "audio_status": "有音频"
+    },
+    "PJ01": {
+      "park": "浦江郊野公园",
+      "district": "闵行区",
+      "urban_gradient": "近郊（外环-郊环）",
+      "expected_wav_count": 19465,
+      "audio_status": "有音频"
+    },
+    "SH_CM_CZ01": {
+      "park": "崇明种种生态片林",
+      "district": "崇明区",
+      "urban_gradient": "远郊（郊环外）",
+      "expected_wav_count": 0,
+      "audio_status": "暂无音频"
+    },
+    "SH_CM_CZ02": {
+      "park": "崇明种种生态片林",
+      "district": "崇明区",
+      "urban_gradient": "远郊（郊环外）",
+      "expected_wav_count": 0,
+      "audio_status": "暂无音频"
+    },
+    "SH_CM_CZ03": {
+      "park": "崇明种种生态片林",
+      "district": "崇明区",
+      "urban_gradient": "远郊（郊环外）",
+      "expected_wav_count": 0,
+      "audio_status": "暂无音频"
+    },
+    "SH_CM_CZ04": {
+      "park": "崇明种种生态片林",
+      "district": "崇明区",
+      "urban_gradient": "远郊（郊环外）",
+      "expected_wav_count": 0,
+      "audio_status": "暂无音频"
+    },
+    "LD01": {
+      "park": "嘉定浏岛野生动物栖息地",
+      "district": "嘉定区",
+      "urban_gradient": "远郊（郊环外）",
+      "expected_wav_count": 17494,
+      "audio_status": "有音频"
+    },
+    "HW01": {
+      "park": "海湾国家森林公园",
+      "district": "奉贤区",
+      "urban_gradient": "远郊（郊环外）",
+      "expected_wav_count": 9353,
+      "audio_status": "有音频"
+    },
+    "HW02": {
+      "park": "海湾国家森林公园",
+      "district": "奉贤区",
+      "urban_gradient": "远郊（郊环外）",
+      "expected_wav_count": 18673,
+      "audio_status": "有音频"
+    }
+  }
+}

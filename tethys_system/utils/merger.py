@@ -33,8 +33,12 @@ class Merger:
 
                 if df is not None and not df.empty:
                     dataframes.append(df)
-            except Exception:
-                continue
+            except Exception as e:
+                # Skipping silently dropped an entire batch from the merged
+                # result with no log line and no change in the return value.
+                raise RuntimeError(
+                    f"Corrupt or unreadable batch file: {batch_file} ({e})"
+                ) from e
 
         if not dataframes:
             return None

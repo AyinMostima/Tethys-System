@@ -1,0 +1,58 @@
+{
+  "_readme": [
+    "Cases shown in the Paper Listening Showcase on the first screen.",
+    "id      : stable name used in deep links, e.g. /?case=dawn_0430&t=14.0&mode=duet",
+    "file    : a file in examples/data, or an absolute path readable by the server",
+    "figure  : paper figure label shown on the card, e.g. 'Fig. 3a'. Leave empty to show 'Case N'.",
+    "          A non-empty label also works as a deep-link alias (?case=fig3a).",
+    "title   : short card title, per language",
+    "caption : one line under the title, per language",
+    "note    : one-sentence listening note, per language. Leave empty to let the page write one",
+    "          from the analysis (largest F5 rise in the clip).",
+    "t       : cue time in seconds where playback starts. null = 2 s before the largest F5 rise.",
+    "mode    : default listening mode: original | overlay | rebuilt | duet",
+    "F5, F4, delta H and the key on each card are always computed live; they are not stored here."
+  ],
+  "cases": [
+    {
+      "id": "dawn_0430",
+      "file": "S4A16359_20220609_043000.wav",
+      "figure": "",
+      "title": { "en": "Field recording, 04:30", "zh": "野外录音 04:30" },
+      "caption": { "en": "9 June 2022, 60 s", "zh": "2022 年 6 月 9 日，60 秒" },
+      "note": { "en": "", "zh": "" },
+      "t": null,
+      "mode": "original"
+    },
+    {
+      "id": "dawn_0450",
+      "file": "S4A16359_20220609_045000.wav",
+      "figure": "",
+      "title": { "en": "Field recording, 04:50", "zh": "野外录音 04:50" },
+      "caption": { "en": "9 June 2022, 60 s", "zh": "2022 年 6 月 9 日，60 秒" },
+      "note": { "en": "", "zh": "" },
+      "t": null,
+      "mode": "original"
+    },
+    {
+      "id": "dawn_0510",
+      "file": "S4A16359_20220609_051000.wav",
+      "figure": "",
+      "title": { "en": "Field recording, 05:10", "zh": "野外录音 05:10" },
+      "caption": { "en": "9 June 2022, 60 s", "zh": "2022 年 6 月 9 日，60 秒" },
+      "note": { "en": "", "zh": "" },
+      "t": null,
+      "mode": "original"
+    },
+    {
+      "id": "dawn_0530",
+      "file": "S4A16359_20220609_053000.wav",
+      "figure": "",
+      "title": { "en": "Field recording, 05:30", "zh": "野外录音 05:30" },
+      "caption": { "en": "9 June 2022, 60 s", "zh": "2022 年 6 月 9 日，60 秒" },
+      "note": { "en": "", "zh": "" },
+      "t": null,
+      "mode": "original"
+    }
+  ]
+}

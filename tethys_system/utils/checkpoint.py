@@ -6,11 +6,29 @@ from typing import Any, Dict, List, Optional, Set, Union
 
 import filelock
 
+# Consecutive checkpoint write failures tolerated before aborting the run.
+_MAX_CHECKPOINT_SAVE_FAILURES = 3
+
 _BATCH_RESULT_RE = re.compile(r"^batch_(\d+)_results\.(pkl|xlsx|xls)$", re.IGNORECASE)
+
+
+def _batch_file_is_readable(batch_file: Path) -> bool:
+    """True if the batch result file deserializes, i.e. it was written in full."""
+    import pandas as pd
+
+    try:
+        if batch_file.suffix.lower() == ".pkl":
+            pd.read_pickle(batch_file)
+        else:
+            pd.read_excel(batch_file)
+        return True
+    except Exception:
+        return False
 
 
 class CheckpointManager:
     DEFAULT_VERSION = 1
+    _MAX_SAVE_FAILURES = _MAX_CHECKPOINT_SAVE_FAILURES
 
     def __init__(
         self,
@@ -26,6 +44,7 @@ class CheckpointManager:
         self.lock_file = self.checkpoint_file.with_suffix(self.checkpoint_file.suffix + ".lock")
 
         self._version: int = self.DEFAULT_VERSION
+        self._consecutive_save_failures: int = 0
         self._processed_files: Set[str] = set()
         self._batch_state: Dict[str, Any] = self._default_batch_state()
         # Thread lock protects in-memory state (_processed_files, _batch_state)
@@ -107,8 +126,6 @@ class CheckpointManager:
                     json.dump(payload, f, indent=2, ensure_ascii=True)
                 tmp.replace(self.checkpoint_file)
         except OSError as e:
-            print(f"WARNING: checkpoint save failed (disk error): {e}")
-            print("In-memory state is intact; will retry on next save event.")
             # Clean up partially written temp file
             try:
                 tmp_path = self.checkpoint_file.with_suffix(".tmp")
@@ -116,7 +133,26 @@ class CheckpointManager:
                     tmp_path.unlink()
             except OSError:
                 pass
+            # One transient failure is survivable -- in-memory state is intact
+            # and the next save retries. Repeated failures are not: the run
+            # keeps computing while the checkpoint silently falls behind, and
+            # the next resume then deletes or recomputes everything written
+            # since. Stop before that state is reached.
+            self._consecutive_save_failures += 1
+            print(
+                f"WARNING: checkpoint save failed (disk error, "
+                f"{self._consecutive_save_failures}/{self._MAX_SAVE_FAILURES}): {e}"
+            )
+            if self._consecutive_save_failures >= self._MAX_SAVE_FAILURES:
+                raise RuntimeError(
+                    f"Checkpoint could not be written {self._consecutive_save_failures} "
+                    f"times in a row ({self.checkpoint_file}). Refusing to continue: "
+                    f"results would be produced that no resume can account for."
+                ) from e
+            print("In-memory state is intact; will retry on next save event.")
             return
+
+        self._consecutive_save_failures = 0
 
         # Keep a separate batch state file for compatibility/debugging.
         if self.batch_state_file != self.checkpoint_file:
@@ -189,6 +225,22 @@ class CheckpointManager:
             self._batch_state["completed_batches"].append(batch_num)
         self._save_checkpoint()
 
+    def commit_batch(self, batch_num: int, file_paths: List[str]) -> None:
+        """Mark a batch complete and its files processed in ONE atomic save.
+
+        complete_batch() followed by add_batch() is two independent writes. A
+        job killed between them leaves the batch recorded as complete while its
+        files are not recorded as processed: cleanup then keeps the batch file,
+        run() recomputes the very same files into the next batch, and the master
+        table ends up with duplicated rows -- silently, with status "completed".
+        """
+        with self._state_lock:
+            batch_num = int(batch_num)
+            if batch_num not in self._batch_state["completed_batches"]:
+                self._batch_state["completed_batches"].append(batch_num)
+            self._processed_files.update(file_paths)
+            self._save_checkpoint()
+
     def is_batch_completed(self, batch_num: int) -> bool:
         return int(batch_num) in self._batch_state.get("completed_batches", [])
 
@@ -215,6 +267,7 @@ class CheckpointManager:
 
         processed_changed = False
         state_changed = False
+        recovered_files: List[str] = []
 
         for fmt in formats:
             for batch_file in intermediate_dir.glob(f"batch_*_results.{fmt}"):
@@ -226,7 +279,23 @@ class CheckpointManager:
                 if self.is_batch_completed(batch_num):
                     continue
 
-                for file_path in self.get_batch_files(batch_num):
+                # Not recorded as complete -- but the batch file itself is the
+                # evidence, not the checkpoint. A file that deserializes was
+                # written in full, so the checkpoint is the stale party (the job
+                # died before committing, or the checkpoint was lost/rolled
+                # back). Deleting on that basis destroyed results that had cost
+                # hours to compute. Adopt them instead, and only delete what is
+                # genuinely unreadable.
+                recorded = self.get_batch_files(batch_num)
+                if recorded and _batch_file_is_readable(batch_file):
+                    self._batch_state["completed_batches"].append(batch_num)
+                    self._processed_files.update(recorded)
+                    processed_changed = True
+                    state_changed = True
+                    recovered_files.append(str(batch_file))
+                    continue
+
+                for file_path in recorded:
                     if file_path in self._processed_files:
                         self._processed_files.discard(file_path)
                         processed_changed = True
@@ -242,6 +311,12 @@ class CheckpointManager:
 
         if processed_changed or state_changed:
             self._save_checkpoint()
+
+        if recovered_files:
+            print(
+                f"Recovered {len(recovered_files)} complete batch file(s) missing "
+                f"from the checkpoint: {[Path(f).name for f in recovered_files]}"
+            )
 
         return cleaned_files
 

@@ -16,6 +16,7 @@ Output:
 from __future__ import annotations
 
 import itertools
+import math
 import random
 from dataclasses import dataclass
 from pathlib import Path
@@ -194,7 +195,39 @@ def flatten_parameter_grid(nested_grid: Dict[str, Any]) -> Dict[str, List[Any]]:
     return flat_grid
 
 
-def generate_variants(grid: Dict[str, List[Any]], max_variants: int = None) -> List[Tuple[str, Dict[str, Any]]]:
+def _values_equal(a: Any, b: Any) -> bool:
+    """Compare a grid value with a config value, tolerating list/tuple and float forms."""
+    if isinstance(a, (list, tuple)) or isinstance(b, (list, tuple)):
+        if not (isinstance(a, (list, tuple)) and isinstance(b, (list, tuple))):
+            return False
+        return len(a) == len(b) and all(_values_equal(x, y) for x, y in zip(a, b))
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return math.isclose(float(a), float(b), rel_tol=1e-12, abs_tol=1e-12)
+    return a == b
+
+
+def baseline_values_from_config(cfg: Any, grid: Dict[str, List[Any]]) -> Dict[str, Any]:
+    """Read the live value of every grid parameter from the config under test."""
+    _MISSING = object()
+    values = {}
+    for key in grid:
+        current = cfg_get(cfg, key, _MISSING)
+        if current is _MISSING:
+            # The path does not exist in the config, so no override on it can
+            # take effect -- see VariantConfigBuilder._set_nested_value.
+            raise ValueError(
+                f"[sensitivity] parameter_grid path not present in the config: {key}. "
+                f"Overrides on it would be written to a node nothing reads, making the "
+                f"parameter look perfectly insensitive."
+            )
+        values[key] = current
+    return values
+
+
+def generate_variants(grid: Dict[str, List[Any]], max_variants: int = None,
+                      baseline_values: Dict[str, Any] = None) -> List[Tuple[str, Dict[str, Any]]]:
     """
     Generate parameter variants from grid specification using OAT (One-At-a-Time).
 
@@ -207,6 +240,20 @@ def generate_variants(grid: Dict[str, List[Any]], max_variants: int = None) -> L
           computational experiments. Technometrics, 33(2), 161-174.
         - Saltelli, A. et al. (2004). Sensitivity Analysis in Practice.
           OAT is standard for screening-phase sensitivity analysis.
+
+    baseline_values:
+        The value each parameter currently holds in the config under test.
+        The BASELINE variant carries no overrides, so its numbers come from the
+        config file -- not from grid[key][0]. Skipping grid[key][0] on the
+        assumption that it *is* the baseline had two consequences whenever the
+        two disagreed (14 of 18 parameters in the shipped configs): that first
+        value was never tested at all, and any later grid value that happened to
+        equal the config value produced a variant byte-identical to BASELINE,
+        which burned a full evaluation and then reported corr=1.0 / mad=0 --
+        indistinguishable in the report from a genuinely robust parameter.
+        When supplied, entries equal to the live config value are skipped and
+        every other value is swept. When omitted, the legacy grid[key][0]
+        behaviour is kept.
 
     Limitation:
         OAT cannot capture parameter interactions. If interactions are
@@ -233,21 +280,65 @@ def generate_variants(grid: Dict[str, List[Any]], max_variants: int = None) -> L
 
     values = [grid[k] for k in keys]
 
+    # Two parameters can share a trailing name (harmonic_topology.stft.n_fft and
+    # dissonance.fft.n_fft both end in "n_fft"). Naming variants by that segment
+    # alone produced duplicate ids, which collide in the checkpoint and make the
+    # summary join emit two rows per file -- the run crashed at the very end,
+    # after every variant had been computed. Disambiguate only where needed, so
+    # unambiguous ids keep their short, readable form.
+    from collections import Counter
+    short_counts = Counter(k.split(".")[-1] for k in keys)
+
     variants = []
+    skipped_noop = []
     for i, key in enumerate(keys):
-        for val in values[i][1:]:  # Skip first value (baseline)
+        short = key.split(".")[-1]
+        if short_counts[short] > 1:
+            # Qualify with the analyzer name: analyzer.<name>.<...>.<short>
+            parts = key.split(".")
+            owner = parts[1] if len(parts) > 2 and parts[0] == "analyzer" else parts[0]
+            short = f"{owner}.{short}"
+
+        if baseline_values is not None and key in baseline_values:
+            base = baseline_values[key]
+            candidates = []
+            for val in values[i]:
+                if _values_equal(val, base):
+                    skipped_noop.append(f"{key}={val}")
+                else:
+                    candidates.append(val)
+        else:
+            candidates = values[i][1:]  # Legacy: assume grid[key][0] is baseline
+
+        for val in candidates:
             # Only include the single changed parameter in overrides.
             # The config builder applies overrides on top of the base config,
             # so unchanged parameters automatically retain their base values.
             overrides = {key: val}
+            variants.append((f"V_{short}={val}", overrides))
 
-            # Create stable variant ID
-            short = key.split(".")[-1]
-            vid = f"V_{short}={val}"
-            variants.append((vid, overrides))
+    if skipped_noop:
+        print(
+            f"[sensitivity] Skipped {len(skipped_noop)} grid value(s) equal to the "
+            f"live config (they would duplicate BASELINE): {skipped_noop}"
+        )
 
-    # Apply max_variants cap if specified
+    ids = [v for v, _ in variants]
+    if len(set(ids)) != len(ids):
+        from collections import Counter as _C
+        dupes = {k: n for k, n in _C(ids).items() if n > 1}
+        raise ValueError(f"Variant ids are not unique after qualification: {dupes}")
+
+    # Apply max_variants cap if specified.
+    # The cap slices in grid order, which groups by analyzer, so a low cap drops
+    # whole analyzers rather than thinning the sweep. Say which ones went.
     if max_variants is not None and len(variants) > max_variants:
+        dropped = {v.split("=")[0] for v, _ in variants[max_variants:]}
+        print(
+            f"[sensitivity] max_variants={max_variants} drops "
+            f"{len(variants) - max_variants} variant(s); "
+            f"parameters no longer swept: {sorted(dropped)}"
+        )
         variants = variants[:max_variants]
 
     return variants
@@ -558,7 +649,13 @@ def _run_grid_sensitivity(
     max_variants_val = scfg.max_variants if hasattr(scfg, 'max_variants') else scfg.get('max_variants', 200)
     max_variants = int(max_variants_val) if max_variants_val is not None else None
     
-    variants = [("BASELINE", {})] + generate_variants(grid, max_variants=max_variants)
+    # BASELINE runs with no overrides, i.e. on the config's own values, so the
+    # sweep must be built relative to those -- not to grid[key][0].
+    variants = [("BASELINE", {})] + generate_variants(
+        grid,
+        max_variants=max_variants,
+        baseline_values=baseline_values_from_config(cfg, grid),
+    )
     print(f"[sensitivity] Running {len(variants)} variants")
 
     n_jobs = int(cfg_get(cfg, "global_.processing.num_workers", 1))
@@ -673,6 +770,19 @@ def _run_grid_sensitivity(
                         filtered_metrics.append(m)
                         break
         metrics = filtered_metrics if filtered_metrics else all_metrics
+
+        # An entry in indices.include that matches no output column produced no
+        # rows and no message, so whole metric families could be absent from
+        # every report while the config claimed to track them.
+        unmatched = [
+            idx for idx in target_indices
+            if not any(m == idx or m.startswith(idx) or idx in m for m in all_metrics)
+        ]
+        if unmatched:
+            print(
+                f"[sensitivity] WARNING: {len(unmatched)} requested index/indices match no "
+                f"output column and will be absent from every report: {sorted(unmatched)}"
+            )
         print(f"[sensitivity] Analyzing {len(metrics)} metrics (filtered from {len(all_metrics)})")
     else:
         metrics = all_metrics
@@ -1078,7 +1188,7 @@ def run_t_threshold_scan_from_config(cfg: Any, input_dir: str) -> pd.DataFrame:
     out_dir = cfg_get(cfg, "analysis.sensitivity.output_dir", "output/sensitivity_results")
     
     # Get n_jobs
-    n_jobs = int(cfg_get(cfg, "global.processing.num_workers", 1) or 1)
+    n_jobs = int(cfg_get(cfg, "global_.processing.num_workers", 1) or 1)
     
     return run_t_threshold_scan(
         audio_files=subset,

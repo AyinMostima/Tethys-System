@@ -65,7 +65,15 @@ class YamnetAnalyzer(BaseAnalyzer):
         
         # Compute mel spectrogram
         mel_spec = mel_spectrogram(waveform)
-        
+
+        # YAMNet's frontend takes the magnitude mel spectrogram, but
+        # torchaudio's MelSpectrogram defaults to power=2.0. Take the square
+        # root to get back to magnitude before the log, matching the reference
+        # implementation in torch_vggish_yamnet.input_proc (`specgram ** 0.5`).
+        # Feeding log(mel(|STFT|^2)) instead put the network off-distribution
+        # and shifted its class predictions.
+        mel_spec = torch.sqrt(mel_spec)
+
         # Convert to log scale (matching YAMNet preprocessing)
         log_offset = 0.001
         log_mel_spec = torch.log(mel_spec + log_offset)

@@ -17,13 +17,22 @@ Design:
 from __future__ import annotations
 
 import copy
-import warnings
+import importlib.util
+import inspect
+import struct
 from dataclasses import dataclass
-from pathlib import Path
+from datetime import date, datetime, time, timedelta, timezone
+from decimal import Decimal
+from itertools import chain
+from pathlib import Path, PosixPath, PurePosixPath, PureWindowsPath, WindowsPath
 from typing import Any, Dict, List, Optional, Tuple, Type, Union
+from uuid import UUID
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+
+from tethys_system.utils.config import ConfigNode
 
 
 # =============================================================================
@@ -64,6 +73,230 @@ class VariantConfig:
 # VariantConfigBuilder
 # =============================================================================
 
+_UNCACHEABLE = object()
+
+
+def _freeze_items(values, seen_refs):
+    items = []
+    for value in values:
+        frozen = _freeze_cache_value(value, seen_refs)
+        if frozen is _UNCACHEABLE:
+            return _UNCACHEABLE
+        items.append(frozen)
+    return tuple(items)
+
+
+def _freeze_dtype(dtype, seen_refs):
+    """Describe NumPy storage and metadata, including nested field dtypes."""
+    metadata = None
+    if dtype.metadata is not None:
+        metadata = _freeze_items(chain.from_iterable(dtype.metadata.items()), seen_refs)
+        if metadata is _UNCACHEABLE:
+            return _UNCACHEABLE
+
+    subdtype = None
+    if dtype.subdtype is not None:
+        base, shape = dtype.subdtype
+        frozen_base = _freeze_dtype(base, seen_refs)
+        if frozen_base is _UNCACHEABLE:
+            return _UNCACHEABLE
+        subdtype = frozen_base, shape
+
+    fields = None
+    if dtype.names is not None:
+        field_tokens = []
+        for name in dtype.names:
+            field_dtype, offset, *title = dtype.fields[name]
+            frozen_field = _freeze_dtype(field_dtype, seen_refs)
+            frozen_title = _freeze_items(title, seen_refs)
+            if frozen_field is _UNCACHEABLE or frozen_title is _UNCACHEABLE:
+                return _UNCACHEABLE
+            field_tokens.append((name, frozen_field, offset, frozen_title))
+        fields = tuple(field_tokens)
+
+    return (dtype.type, dtype.str, dtype.name, dtype.itemsize, dtype.byteorder,
+            dtype.isalignedstruct, metadata, subdtype, fields)
+
+
+def _freeze_cache_value(value, seen_refs):
+    """Build a typed key with traversal-local backreferences."""
+    kind = type(value)
+    token = (kind,)
+    if kind in (dict, ConfigNode, list, tuple, set, frozenset, bytearray, np.ndarray, np.void):
+        identity = id(value)
+        if identity in seen_refs:
+            return "__ref__", seen_refs[identity][0]
+        ordinal = len(seen_refs)
+        # Keep temporary nodes from NumPy object conversion alive for the entire traversal.
+        seen_refs[identity] = ordinal, value
+        token = kind, ordinal
+
+    if kind is ConfigNode:
+        attributes = _freeze_cache_value(vars(value), seen_refs)
+        return _UNCACHEABLE if attributes is _UNCACHEABLE else (*token, attributes)
+    if kind in (dict, list, tuple, set, frozenset):
+        members = chain.from_iterable(value.items()) if kind is dict else value
+        items = _freeze_items(members, seen_refs)
+        if items is _UNCACHEABLE:
+            return _UNCACHEABLE
+        return (*token, frozenset(items) if kind in (set, frozenset) else items)
+    if isinstance(value, np.dtype):
+        dtype = _freeze_dtype(value, seen_refs)
+        return _UNCACHEABLE if dtype is _UNCACHEABLE else (*token, dtype)
+    if kind is np.ndarray or isinstance(value, np.generic):
+        array = np.asarray(value)
+        dtype = _freeze_dtype(array.dtype, seen_refs)
+        if dtype is _UNCACHEABLE:
+            return _UNCACHEABLE
+        order = "F" if array.flags.f_contiguous and not array.flags.c_contiguous else "C"
+        content = (_freeze_cache_value(array.tolist(), seen_refs)
+                   if array.dtype.hasobject else array.tobytes(order=order))
+        return _UNCACHEABLE if content is _UNCACHEABLE else (*token, dtype, array.shape, order, content)
+    if kind is float:
+        return kind, struct.pack("!d", value)
+    if kind is complex:
+        return kind, struct.pack("!dd", value.real, value.imag)
+    if kind is bytearray:
+        return (*token, bytes(value))
+    if kind in (type(None), bool, int, str, bytes):
+        return kind, value
+    if kind in (datetime, time):
+        timezone_token = _freeze_cache_value(value.tzinfo, seen_refs)
+        if timezone_token is _UNCACHEABLE:
+            return _UNCACHEABLE
+        return kind, value.replace(tzinfo=None), value.fold, timezone_token
+    if kind is timezone:
+        return kind, value.utcoffset(None), value.tzname(None)
+    if kind is ZoneInfo:
+        # A ZoneInfo created from a file can have the same key as a different rule set.
+        return kind, value
+    if kind in (date, timedelta, UUID):
+        return kind, value
+    if kind is Decimal:
+        return kind, value.as_tuple()
+    if kind in (PurePosixPath, PureWindowsPath, PosixPath, WindowsPath):
+        return kind, value.parts
+    return _UNCACHEABLE
+
+
+def _dtype_has_metadata(dtype):
+    if dtype.metadata is not None:
+        return True
+    if dtype.subdtype is not None:
+        return _dtype_has_metadata(dtype.subdtype[0])
+    return any(_dtype_has_metadata(dtype.fields[name][0]) for name in dtype.names or ())
+
+
+def _deep_copy_dtype(dtype, memo):
+    identity = id(dtype)
+    if identity in memo:
+        return memo[identity]
+    if not _dtype_has_metadata(dtype):
+        return dtype
+
+    if dtype.names is not None:
+        fields = [dtype.fields[name] for name in dtype.names]
+        layout = {
+            "names": dtype.names,
+            "formats": [_deep_copy_dtype(field[0], memo) for field in fields],
+            "offsets": [field[1] for field in fields],
+            "titles": [_deep_copy_value(field[2], memo) if len(field) == 3 else None for field in fields],
+            "itemsize": dtype.itemsize,
+        }
+        layout = np.dtype(layout, align=dtype.isalignedstruct)
+    elif dtype.subdtype is not None:
+        base, shape = dtype.subdtype
+        layout = np.dtype((_deep_copy_dtype(base, memo), shape))
+    elif dtype.kind in "SUVMm":
+        layout = np.dtype(dtype.str)
+    else:
+        layout = np.dtype(dtype.type).newbyteorder(dtype.byteorder)
+
+    if dtype.metadata is not None:
+        metadata = {_deep_copy_value(key, memo): _deep_copy_value(value, memo)
+                    for key, value in dtype.metadata.items()}
+        layout = np.dtype(layout, metadata=metadata)
+    memo[identity] = layout
+    return layout
+
+
+def _copy_object_fields(source, target, memo):
+    """Copy object slots in plain or structured arrays with the same dtype layout."""
+    if source.dtype.names is None:
+        for index in np.ndindex(source.shape):
+            target[index] = _deep_copy_value(source[index], memo)
+        return
+    np.copyto(target, source)
+    for name in source.dtype.names:
+        if source.dtype.fields[name][0].hasobject:
+            _copy_object_fields(source[name], target[name], memo)
+
+
+def _deep_copy_value(value, memo):
+    """Preserve Python copy semantics while isolating NumPy dtype metadata."""
+    identity = id(value)
+    if identity in memo:
+        return memo[identity]
+    kind = type(value)
+
+    if kind in (type(None), bool, int, float, complex, str, bytes, date, timedelta,
+                timezone, ZoneInfo, Decimal, UUID, PurePosixPath, PureWindowsPath,
+                PosixPath, WindowsPath):
+        return value
+    if kind in (datetime, time):
+        return value.replace(tzinfo=_deep_copy_value(value.tzinfo, memo))
+
+    if isinstance(value, np.dtype):
+        return _deep_copy_dtype(value, memo)
+    if kind in (np.ndarray, np.void):
+        array = np.asarray(value)
+        if kind is np.ndarray and (array.dtype.hasobject or _dtype_has_metadata(array.dtype)):
+            result = np.empty_like(array, order="K") if array.dtype.hasobject else array.copy(order="K")
+            memo[identity] = result
+            result.dtype = _deep_copy_dtype(array.dtype, memo)
+            if array.dtype.hasobject:
+                _copy_object_fields(array, result, memo)
+            return result
+        if kind is np.void and (array.dtype.hasobject or _dtype_has_metadata(array.dtype)):
+            dtype = _deep_copy_dtype(array.dtype, memo)
+            if array.dtype.hasobject:
+                storage = np.empty_like(array, dtype=dtype, order="K")
+                result = storage[()]
+                memo[identity] = result
+                _copy_object_fields(array, storage, memo)
+            else:
+                storage = array.copy(order="K").view(dtype)
+                result = storage[()]
+                memo[identity] = result
+            return result
+
+    if kind is dict:
+        result = {}
+        memo[identity] = result
+        for key, item in value.items():
+            result[_deep_copy_value(key, memo)] = _deep_copy_value(item, memo)
+        return result
+    if kind is ConfigNode:
+        result = object.__new__(kind)
+        memo[identity] = result
+        result.__dict__ = _deep_copy_value(vars(value), memo)
+        return result
+    if kind in (list, set):
+        result = kind()
+        memo[identity] = result
+        items = (_deep_copy_value(item, memo) for item in value)
+        if kind is list:
+            result.extend(items)
+        else:
+            result.update(items)
+        return result
+    if kind in (tuple, frozenset):
+        result = kind(_deep_copy_value(item, memo) for item in value)
+        # An indirect cycle may have already completed this immutable node.
+        return memo.setdefault(identity, result)
+    return copy.deepcopy(value, memo)
+
+
 class VariantConfigBuilder:
     """Build modified config with parameter overrides for any analyzer."""
     
@@ -74,30 +307,13 @@ class VariantConfigBuilder:
         Args:
             base_cfg: Original configuration object
         """
-        self.base_cfg = base_cfg
-        self._cache: Dict[str, Any] = {}
+        self.base_cfg = self._deep_copy_config(base_cfg)
+        self._cache: Dict[Tuple[Any, ...], Any] = {}
     
     @staticmethod
     def _deep_copy_config(cfg: Any) -> Any:
-        """
-        Deep copy a configuration object.
-        
-        Handles both dict-like and object-like configs,
-        including tuple and set types.
-        """
-        if hasattr(cfg, '__dict__'):
-            # Object-like config - copy recursively
-            new_cfg = copy.copy(cfg)
-            for key, value in cfg.__dict__.items():
-                if hasattr(value, '__dict__') and not callable(value):
-                    setattr(new_cfg, key, VariantConfigBuilder._deep_copy_config(value))
-                elif isinstance(value, (dict, list, tuple, set)):
-                    setattr(new_cfg, key, copy.deepcopy(value))
-            return new_cfg
-        elif isinstance(cfg, (dict, list, tuple, set)):
-            return copy.deepcopy(cfg)
-        else:
-            return cfg
+        """Deep copy a dict-like or object-like configuration."""
+        return _deep_copy_value(cfg, {})
     
     @staticmethod
     def _set_nested_value(
@@ -121,33 +337,29 @@ class VariantConfigBuilder:
         parts = path.split(".")
         current = obj
         
-        for i, part in enumerate(parts[:-1]):
-            if hasattr(current, part):
-                current = getattr(current, part)
-            elif isinstance(current, dict) and part in current:
-                current = current[part]
-            else:
-                if strict:
+        for part in parts[:-1]:
+            if isinstance(current, dict):
+                if strict and part not in current:
                     return False
-                # Path doesn't exist - create it
-                if hasattr(current, '__dict__'):
-                    # Create an empty namespace object
-                    new_obj = type('Config', (), {})()
-                    setattr(current, part, new_obj)
-                    current = new_obj
-                elif isinstance(current, dict):
-                    current[part] = {}
-                    current = current[part]
-                else:
-                    return False  # Cannot set
+                current = current[part] if strict else current.setdefault(part, {})
+            elif hasattr(current, part):
+                current = getattr(current, part)
+            elif not strict and hasattr(current, '__dict__'):
+                new_obj = type('Config', (), {})()
+                setattr(current, part, new_obj)
+                current = new_obj
+            else:
+                return False
         
         # Set final value
         final_key = parts[-1]
-        if hasattr(current, final_key) or hasattr(current, '__dict__'):
-            setattr(current, final_key, value)
-            return True
-        elif isinstance(current, dict):
+        if isinstance(current, dict):
+            if strict and final_key not in current:
+                return False
             current[final_key] = value
+            return True
+        if hasattr(current, final_key) or (not strict and hasattr(current, '__dict__')):
+            setattr(current, final_key, value)
             return True
         
         return False
@@ -158,27 +370,40 @@ class VariantConfigBuilder:
         
         Args:
             overrides: Dict like {"analyzer.acoustic.spectrogram.nperseg": 1024}
-            use_cache: If True, cache and reuse variant configs
+            use_cache: If True, cache a template for supported configuration
+                       values and return independent copies.
         
         Returns:
             New config with overrides applied (deep copy)
         """
+        cache_key = None
         if use_cache:
-            # Create cache key
-            cache_key = str(sorted(overrides.items()))
-            if cache_key in self._cache:
-                return self._cache[cache_key]
+            # A parent and its child may be overridden in the same request.
+            frozen = _freeze_items(chain.from_iterable(overrides.items()), {})
+            if frozen is not _UNCACHEABLE:
+                cache_key = frozen
+                if cache_key in self._cache:
+                    return self._deep_copy_config(self._cache[cache_key])
         
         # Deep copy base config
         variant_cfg = self._deep_copy_config(self.base_cfg)
         
         # Apply each override
         for path, value in overrides.items():
-            self._set_nested_value(variant_cfg, path, value)
+            # strict: a path absent from the config used to be created as a
+            # brand-new attribute that no analyzer ever reads. The variant then
+            # equalled BASELINE and the report concluded "this parameter has no
+            # effect" -- a typo turned into a scientific claim.
+            copied_value = self._deep_copy_config(value)
+            if not self._set_nested_value(variant_cfg, path, copied_value, strict=True):
+                raise ValueError(
+                    f"Override path does not exist in the config: {path}. "
+                    f"Nothing reads it, so the variant would be identical to the baseline."
+                )
         
         # Cache and return
-        if use_cache:
-            self._cache[cache_key] = variant_cfg
+        if cache_key is not None:
+            self._cache[cache_key] = self._deep_copy_config(variant_cfg)
         
         return variant_cfg
     
@@ -302,51 +527,32 @@ class UnifiedMetricsComputer:
         Returns:
             List of result dictionaries
         """
-        from joblib import Parallel, delayed
-        
+        iterator = audio_paths
+        if show_progress and importlib.util.find_spec("tqdm") is not None:
+            from tqdm import tqdm
+
+            iterator = tqdm(audio_paths, desc="Computing variants")
+
         if n_jobs == 1:
-            # Sequential execution
-            results = []
-            iterator = audio_paths
-            if show_progress:
-                try:
-                    from tqdm import tqdm
-                    iterator = tqdm(audio_paths, desc="Computing variants")
-                except ImportError:
-                    pass
-            for p in iterator:
-                results.append(self.compute_for_variant(p, overrides, enabled_analyzers))
-            return results
-        
-        # Parallel execution
-        if show_progress:
-            try:
-                from tqdm import tqdm
-                results = Parallel(n_jobs=n_jobs)(
-                    delayed(self.compute_for_variant)(p, overrides, enabled_analyzers) 
-                    for p in tqdm(audio_paths, desc="Computing variants")
-                )
-            except ImportError:
-                results = Parallel(n_jobs=n_jobs)(
-                    delayed(self.compute_for_variant)(p, overrides, enabled_analyzers) 
-                    for p in audio_paths
-                )
-        else:
-            results = Parallel(n_jobs=n_jobs)(
-                delayed(self.compute_for_variant)(p, overrides, enabled_analyzers) 
-                for p in audio_paths
-            )
-        
-        return results
-    
+            return [self.compute_for_variant(p, overrides, enabled_analyzers) for p in iterator]
+
+        from joblib import Parallel, delayed
+
+        return Parallel(n_jobs=n_jobs)(
+            delayed(self.compute_for_variant)(p, overrides, enabled_analyzers)
+            for p in iterator
+        )
+
     def _get_audio_duration(self, audio_path: str) -> float:
-        """Get audio duration without loading full file."""
-        try:
-            import librosa
-            return float(librosa.get_duration(filename=audio_path))
-        except Exception:
-            return float("nan")
-    
+        """Read file duration in seconds through librosa without loading samples."""
+        # librosa 0.10 renamed the file metadata keyword from filename to path.
+        Path(audio_path).stat()
+        from librosa import get_duration
+
+        parameters = inspect.signature(get_duration).parameters
+        keyword = "path" if "path" in parameters else "filename"
+        return float(get_duration(**{keyword: audio_path}))
+
     def _get_analyzer_name(self, analyzer_class: Type) -> str:
         """
         Extract analyzer name from class name.

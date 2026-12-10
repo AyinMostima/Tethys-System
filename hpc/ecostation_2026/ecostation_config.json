@@ -1,0 +1,389 @@
+{
+  "_description": "Shanghai Ecological Station 2026 - Tethys Production Config",
+  "_dataset": "G:/voice2026 passive acoustic monitoring, 9 active devices / 7 parks, 1-minute mono WAV",
+  "_source_layout": "data/<DEVICE_ID>/<DEVICE_ID>_YYYYMMDD_HHMMSS.wav (same layout as sample_audio_10/)",
+  "_audio_spec": "48000 Hz, mono, PCM_16, 60 s per file. Nyquist = 24 kHz, so the 11-20 kHz high band is valid.",
+  "_notes": [
+    "BirdNET is ENABLED: species identity is NOT encoded in the filename for this dataset",
+    "Orchestrator.run() scans input_dir non-recursively with glob('*.wav'), so run_calculation.py",
+    "  iterates the per-device subdirectories one by one and keeps a separate checkpoint per site",
+    "Uppercase .WAV files (SH_GQ / SH_JH / SH_SJ devices) are normalized to .wav by run_calculation.py",
+    "lat/lon is a single Shanghai reference point: all 7 parks lie within ~60 km, which is below the",
+    "  resolution of the BirdNET eBird range filter. Override per site only if a study requires it."
+  ],
+  "input": {
+    "audio_dir": "./data",
+    "file_extension": ".wav",
+    "exclude_devices": [
+      "0BE2",
+      "7A71"
+    ],
+    "_exclude_devices_comment": "Factory-default recorder ids from the deployment-day test clips in HW20260414-1 (0BE2_20260414_122700.wav, ~16 s) and HW20260414-2 (7A71_20260414_124759.wav, ~8.5 s). Recorders write their factory id until they are configured, so these are not monitoring data and are far shorter than the 60 s the rest of the corpus uses. Excluded here rather than renamed, so the source tree stays untouched."
+  },
+  "global": {
+    "device": "cpu",
+    "_calibration_comment": "gain/vadc/sensitivity drive absolute SPL and LEQf. Values inherited from the harmonic_niche production config. VERIFY against the actual recorder datasheet before reporting absolute dB; relative comparisons between files are unaffected.",
+    "gain": 42,
+    "vadc": 2,
+    "sensitivity": -35.0,
+    "lat": 31.2304,
+    "lon": 121.4737,
+    "denoising": {
+      "enabled": false
+    },
+    "checkpoint_path": "tethys_checkpoint.json",
+    "failed_files_checkpoint": "tethys_failed_files.json",
+    "batch_size": 256,
+    "batch_output_format": "pkl",
+    "processing": {
+      "_comment": "1, not 32. ThreadPoolExecutor measured NEGATIVE speedup on this workload (8 files: 95.8 s at 1 worker vs 124.7 s at 8). Per-analyzer speedup at 8 threads: musical/madmom 0.42x, acoustic 1.28x, dissonance 1.10x -- the GIL dominates. Parallelism comes from running many SLURM array tasks, which are separate processes.",
+      "num_workers": 1
+    }
+  },
+  "analyzer": {
+    "chroma": {
+      "_comment": "Shared chroma backend for chord + harmonic_topology consistency",
+      "backend": "librosa_chroma_stft",
+      "n_fft": 4096,
+      "hop_length": 2048,
+      "window": "hann",
+      "center": true,
+      "f_ref": 440.0,
+      "norm": null
+    },
+    "acoustic": {
+      "enabled": true,
+      "_comment": "Traditional indices: ACI, ADI, NDSI, BI, LEQf, AnthroEnergy(low), BioEnergy(mid)",
+      "include_per_bin_indices": false,
+      "temporal": {
+        "db_threshold": 3,
+        "reject_duration": 0.01
+      },
+      "spectrogram": {
+        "window": "hann",
+        "nperseg": 1024,
+        "noverlap_ratio": 0.5
+      },
+      "frequency_limits": {
+        "_comment": "anthrophony=low, biophony=mid (maad maps flim_low->flim_antroPh, flim_mid->flim_bioPh). 1-2 kHz / 2-11 kHz per Kasten et al. 2012 and Towsey et al. 2014. Using 0-2 kHz for anthrophony counts wind and other geophony below 1 kHz as anthropogenic and drove NDSI negative at every site.",
+        "low": [
+          1000,
+          2000
+        ],
+        "mid": [
+          2000,
+          11000
+        ],
+        "high": [
+          11000,
+          20000
+        ]
+      },
+      "mask": {
+        "param1": 6,
+        "param2": 0.5
+      },
+      "r_compatible": "soundecology",
+      "verbose": false
+    },
+    "yamnet": {
+      "enabled": true,
+      "_comment": "Environmental sound classification; source of traffic_ratio and background segmentation",
+      "include_top_classes": true,
+      "include_all_scores": false,
+      "include_embeddings": false,
+      "parameters": {
+        "top_k": 10,
+        "confidence_threshold": 0.1,
+        "max_segments": 30
+      }
+    },
+    "chord": {
+      "enabled": true,
+      "_comment": "Dual-track output: med_* (smoothing+argmax) and hmm_* (raw+Viterbi)",
+      "outputs": {
+        "include_matrices": false,
+        "include_details": false,
+        "include_summary": true,
+        "include_sequence": false
+      },
+      "smoothing": {
+        "_smoothing_methods": "median | gaussian | mean | exponential",
+        "_comment": "Mean pre-filter (Muller 2021 FMP Ch.5): window=43 frames ~ 1.0 s at hop=512/sr=22050",
+        "enabled": true,
+        "method": "mean",
+        "window": 43,
+        "post_argmax_window": 21,
+        "enable_gap_bridging": true
+      },
+      "pitch_tracking": {
+        "enabled": false,
+        "threshold_method": "otsu",
+        "threshold_value": 1.0
+      },
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 512,
+        "win_length": 2048,
+        "window": "hann",
+        "center": true
+      },
+      "filtering": {
+        "_comment": "Disabled: soundscape chord = full-spectrum environmental harmonic structure",
+        "enabled": false,
+        "highpass_cutoff": 150,
+        "lowpass_cutoff": 11000,
+        "filter_order": 4
+      },
+      "tuning": {
+        "reference_frequency": 440.0
+      },
+      "template": {
+        "_comment": "harmonic_decay=0.6 per Oudre et al. (2009), sensitivity-validated",
+        "harmonic_decay": 0.6,
+        "include_nonchord": false
+      },
+      "hmm": {
+        "_comment": "HMM Viterbi: self_transition_prob=0.90 per Cho & Bello (2014); observation_temperature=0.5 sharpens peaks for environmental audio",
+        "enabled": true,
+        "self_transition_prob": 0.9,
+        "observation_method": "softmax",
+        "observation_temperature": 0.5,
+        "initial_distribution": "uniform",
+        "enable_diagnostics": false
+      },
+      "compute_fourier_balance": false
+    },
+    "birdnet": {
+      "enabled": true,
+      "_comment": "Bird detection with TIME INFO for background/bird temporal segmentation. include_time_info=true is required for AAH analysis.",
+      "parameters": {
+        "min_confidence": 0.1,
+        "max_detections": 10,
+        "overlap": 0.5
+      },
+      "include_time_info": true,
+      "include_all_detections": true,
+      "aggregate_method": "confidence"
+    },
+    "musical": {
+      "enabled": true,
+      "_comment": "KEY detection + onset rhythm analysis. Tempo disabled to avoid large matrices.",
+      "include_key": true,
+      "include_tempo": false,
+      "include_onsets": true,
+      "parameters": {
+        "fps_tempo": 100,
+        "fps_onset": 100,
+        "onset_peak_threshold": 0.5,
+        "onset_pre_avg": 0.1,
+        "onset_post_avg": 0.1
+      }
+    },
+    "dissonance": {
+      "enabled": true,
+      "_comment": "Helmholtz-based dissonance function for consonance/dissonance analysis",
+      "fft": {
+        "hop_length": 2048,
+        "n_fft": 4096
+      },
+      "dissonance_function": {
+        "sigma": 15,
+        "peak_frequency": 33
+      },
+      "peak_detection": {
+        "threshold_ratio": 0.1,
+        "delta_ratio": 0.5,
+        "pre_max": 1,
+        "post_max": 1,
+        "pre_avg": 10,
+        "post_avg": 10,
+        "wait": 5,
+        "_comment": "pre_max/post_max are in FFT bins and set the smallest beat frequency the picker can report: (pre_max+post_max)*sr/n_fft. At 48 kHz / n_fft=4096 that is 11.72 Hz per bin, so the previous value of 10 forced beats >= 234 Hz -- far outside the Helmholtz kernel, which peaks at 33 Hz. 1 keeps the floor at 23.4 Hz so the kernel's peak region is reachable."
+      },
+      "analysis": {
+        "include_time_series": false,
+        "include_statistics": true,
+        "normalize_output": false,
+        "_comment": "normalize_output divides the time series by its own maximum before averaging, which makes the result invariant to recording gain and incomparable between files. Off, so dissonance keeps an absolute scale."
+      }
+    },
+    "tempo": {
+      "enabled": false,
+      "_comment": "Disabled: large tempogram matrices, not needed"
+    },
+    "eventfulness": {
+      "enabled": true,
+      "_comment": "T_event_density for temporal structure characterization",
+      "novelty": {
+        "frontend": "pcen",
+        "stft": {
+          "n_fft": 2048,
+          "hop_length": 256,
+          "window": "hann",
+          "center": false
+        },
+        "pcen": {
+          "gain": 0.98,
+          "bias": 2.0,
+          "power": 0.5,
+          "time_constant": 0.4,
+          "eps": 1e-06
+        },
+        "power": 2.0,
+        "log_gamma": 10.0,
+        "smooth_frames": 3,
+        "normalize": true,
+        "coverage_eps": 0.001
+      },
+      "peaks": {
+        "height_method": "mean",
+        "height_fixed": null,
+        "height_scale": 1.0,
+        "min_distance_sec": 0.1,
+        "prominence": null
+      }
+    },
+    "harmonic_topology": {
+      "enabled": true,
+      "_comment": "References: Quinn 2006; Lewin 2001. Equation: F_b(w)=sqrt((sum_p w_p*sin(pi*p*b/6))^2+(sum_p w_p*cos(pi*p*b/6))^2). CCI=F12_5 (tonal consonance), SDI=F12_4 (structural dissonance). Units: Lewis (LW).",
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 2048,
+        "window": "hann",
+        "center": false
+      },
+      "pcset": {
+        "f_ref": 440.0,
+        "f_min": 55.0,
+        "f_max": 11000.0,
+        "rounding": "nearest"
+      },
+      "chroma": {
+        "_comment": "power LOCKED at 2.0 per sensitivity report (3.0 causes >200% drift)",
+        "power": 2.0,
+        "log_gamma": null
+      },
+      "aggregation": "frame_robust",
+      "norm": "l2",
+      "semitone_shift": 0,
+      "h_delta_zscore": false,
+      "trim_ratio": 0.1,
+      "quality_gating": {
+        "_comment": "If spectral_flatness >= 0.8 or topK_mass < 0.4, THP is set to NA (noise rejection)",
+        "enabled": true,
+        "spectral_flatness_threshold": 0.8,
+        "topK_mass_threshold": 0.4,
+        "topK": 3
+      },
+      "tuning_systems": [
+        {
+          "name": "12tet",
+          "tuning": "12tet",
+          "n_pitch_classes": 12,
+          "balances": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "_comment": "Primary 12-TET: b1=chromatic, b2=tritone, b3=augmented, b4=diminished(SDI), b5=diatonic(CCI), b6=whole-tone."
+        },
+        {
+          "name": "just",
+          "tuning": "just",
+          "n_pitch_classes": 12,
+          "balances": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "_comment": "5-limit Just Intonation."
+        },
+        {
+          "name": "pyth",
+          "tuning": "pythagorean",
+          "n_pitch_classes": 12,
+          "balances": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "_comment": "Pythagorean 3-limit."
+        },
+        {
+          "name": "24tet",
+          "tuning": "24tet",
+          "n_pitch_classes": 24,
+          "balances": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "_comment": "Quarter-tone 24-TET."
+        }
+      ],
+      "output": {
+        "include_raw": true,
+        "include_normalized": true,
+        "include_h_metrics": true,
+        "include_thp_tmi": false,
+        "include_reliability_flag": true,
+        "include_qc_metrics": true,
+        "include_stability_metrics": false
+      }
+    },
+    "tonnetz": {
+      "enabled": true,
+      "_comment": "Neo-Riemannian dual-track analysis (median + HMM smoothing)",
+      "enable_semantic_analysis": true,
+      "enable_signal_analysis": true,
+      "stft": {
+        "n_fft": 4096,
+        "hop_length": 1024,
+        "n_chroma": 12
+      },
+      "semantic": {
+        "frame_rate": 10,
+        "centroid_window": 50,
+        "path_smoothing": 3,
+        "hmm_transition_probability": 0.5,
+        "post_argmax_window": 21
+      },
+      "output": {
+        "include_triads": false,
+        "include_similarities": false,
+        "include_transformations": true,
+        "include_weighted_metrics": true,
+        "include_signal_raw": false,
+        "include_dual_track_diagnostics": true
+      }
+    }
+  },
+  "analysis": {
+    "sensitivity": {
+      "enabled": false,
+      "_comment": "Sensitivity analysis uses the dedicated config hpc/xin_xi_tong/harmonic_niche_sensitivity.json"
+    },
+    "collinearity": {
+      "enabled": false
+    }
+  }
+}

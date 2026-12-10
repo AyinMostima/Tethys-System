@@ -301,6 +301,11 @@ class JustIntonation(TuningSystem):
         
         # Find closest Just ratio (in log space = cents)
         distances = np.abs(self._log_ratios - log_ratio)
+        # Pitch class is circular: log_ratio lives on [0, 1) where 0 and 1
+        # are the same pitch class one octave apart. Plain |a-b| makes pc0
+        # look far from anything just below the octave, so frequencies a few
+        # cents flat of the reference landed on pc11 instead of pc0.
+        distances = np.minimum(distances, 1.0 - distances)
         best_pc = int(np.argmin(distances))
         
         return best_pc
@@ -339,6 +344,9 @@ class JustIntonation(TuningSystem):
         # Find closest Just ratio for each frequency
         # Shape: (n_valid, 12)
         distances = np.abs(log_ratio_norm[:, None] - self._log_ratios[None, :])
+        # Wrap around the octave (see freq_to_pc): without this the bins
+        # just below the reference are misassigned to the top pitch class.
+        distances = np.minimum(distances, 1.0 - distances)
         best_pcs = np.argmin(distances, axis=1)
         
         out[valid] = best_pcs
@@ -387,6 +395,11 @@ class PythagoreanTuning(TuningSystem):
         
         log_ratio = np.log2(ratio)
         distances = np.abs(self._log_ratios - log_ratio)
+        # Pitch class is circular: log_ratio lives on [0, 1) where 0 and 1
+        # are the same pitch class one octave apart. Plain |a-b| makes pc0
+        # look far from anything just below the octave, so frequencies a few
+        # cents flat of the reference landed on pc11 instead of pc0.
+        distances = np.minimum(distances, 1.0 - distances)
         best_pc = int(np.argmin(distances))
         
         return best_pc
@@ -421,6 +434,9 @@ class PythagoreanTuning(TuningSystem):
         log_ratio_norm = log_ratio - np.floor(log_ratio)
         
         distances = np.abs(log_ratio_norm[:, None] - self._log_ratios[None, :])
+        # Wrap around the octave (see freq_to_pc): without this the bins
+        # just below the reference are misassigned to the top pitch class.
+        distances = np.minimum(distances, 1.0 - distances)
         best_pcs = np.argmin(distances, axis=1)
         
         out[valid] = best_pcs

@@ -88,10 +88,19 @@ def process_sound_events(
     class_cols = [f'{class_prefix}_{i}' for i in range(1, num_items + 1)]
     confidence_cols = [f'{confidence_prefix}_{i}' for i in range(1, num_items + 1)]
 
-    # Ensure all required columns exist, filling with NaN if necessary
-    for col in class_cols + confidence_cols:
-        if col not in df.columns:
-            df[col] = np.nan
+    # Ensure all required columns exist, filling with NaN if necessary.
+    # An entirely absent column means the producing analyzer did not run at
+    # all, which is different from "it ran and found nothing" -- say so rather
+    # than manufacturing a column of NaN that reads as the latter.
+    missing = [c for c in class_cols + confidence_cols if c not in df.columns]
+    if missing:
+        print(
+            f"[data_parser] WARNING: {len(missing)} expected column(s) absent from the "
+            f"results and filled with NaN: {missing[:6]}"
+            f"{' ...' if len(missing) > 6 else ''}"
+        )
+    for col in missing:
+        df[col] = np.nan
 
     # Identify the primary key columns that exist in the DataFrame
     primary_key = [col for col in ['Date', 'place', 'level', 'file_x', 'file'] if col in df.columns]
@@ -142,12 +151,17 @@ def process_key_analysis(df: pd.DataFrame) -> pd.DataFrame:
         print("Warning: 'Key' column not found in DataFrame")
         return df
     
-    # Create a copy to avoid modifying the original data
-    df_processed = df.copy()
-    
+    # Create a copy to avoid modifying the original data.
+    # reset_index is required, not cosmetic: the loop below pairs enumerate()'s
+    # POSITION with .loc[]'s LABEL. On any frame whose index is not a plain
+    # RangeIndex -- i.e. anything that has been filtered, concatenated or
+    # grouped -- those disagree, and .loc[position] then appends new rows under
+    # unseen labels instead of updating the intended ones.
+    df_processed = df.reset_index(drop=True).copy()
+
     # Initialize the dominant_key column
     df_processed['dominant_key'] = None
-    
+
     for idx, key_data in enumerate(df_processed['Key']):
         try:
             # Handle different formats of Key data

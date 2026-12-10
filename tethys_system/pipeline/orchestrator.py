@@ -20,6 +20,41 @@ from tethys_system.analyzer.tonnetz import TonnetzAnalyzer
 from tethys_system.analyzer.segmented import SegmentedAnalyzer
 from tethys_system.utils.run_meta import new_run_id, config_hash, git_commit_short, config_to_dict
 import json
+import re
+
+# Single source of truth for which "analyzer.<key>" selects which analyzer.
+ANALYZER_REGISTRY = {
+    "acoustic": AcousticAnalyzer,
+    "yamnet": YamnetAnalyzer,
+    "chord": ChordAnalyzer,
+    "birdnet": BirdNetAnalyzer,
+    "musical": MusicalAnalyzer,
+    "dissonance": DissonanceAnalyzer,
+    "tempo": TempoAnalyzer,
+    "harmonic_topology": HarmonicTopologyAnalyzer,
+    "eventfulness": EventfulnessAnalyzer,
+    "tonnetz": TonnetzAnalyzer,
+    "segmented": SegmentedAnalyzer,
+}
+
+# Sections that legitimately live under "analyzer" without being an analyzer.
+NON_ANALYZER_SECTIONS = {"chroma"}
+
+# Recording filenames are "<DEVICE_ID>_YYYYMMDD_HHMMSS". Device ids themselves
+# contain underscores (SH_GQ_01, SH_JH_02), so anchor on the two trailing
+# numeric groups instead of splitting on "_" and taking fields 1 and 2 -- that
+# produced "GQ 01::" for every device whose id was not a single token.
+_RECORDING_STEM_RE = re.compile(r"^(?P<device>.+)_(?P<date>\d{8})_(?P<time>\d{6})$")
+
+
+def _recording_timestamp(stem: str) -> str:
+    """Return 'YYYYMMDD HH:MM:SS' for a recording filename stem, else 'Unknown'."""
+    match = _RECORDING_STEM_RE.match(stem)
+    if not match:
+        return "Unknown"
+    date_str, time_str = match.group("date"), match.group("time")
+    return f"{date_str} {time_str[:2]}:{time_str[2:4]}:{time_str[4:6]}"
+
 
 class Orchestrator:
     def __init__(self, input_dir: str, output_dir: str, checkpoint_path: str = None, 
@@ -244,42 +279,31 @@ class Orchestrator:
         }
 
     def _get_enabled_analyzers(self):
-        analyzers = []
-        if hasattr(self.config, 'analyzer') and hasattr(self.config.analyzer, 'acoustic') and self.config.analyzer.acoustic.enabled:
-            analyzers.append(AcousticAnalyzer)
-        if hasattr(self.config, 'analyzer') and hasattr(self.config.analyzer, 'yamnet') and self.config.analyzer.yamnet.enabled:
-            analyzers.append(YamnetAnalyzer)
-        if hasattr(self.config, 'analyzer') and hasattr(self.config.analyzer, 'chord') and self.config.analyzer.chord.enabled:
-            analyzers.append(ChordAnalyzer)
-        if hasattr(self.config, 'analyzer') and hasattr(self.config.analyzer, 'birdnet') and self.config.analyzer.birdnet.enabled:
-            analyzers.append(BirdNetAnalyzer)
-        if hasattr(self.config, 'analyzer') and hasattr(self.config.analyzer, 'musical') and self.config.analyzer.musical.enabled:
-            analyzers.append(MusicalAnalyzer)
-        if hasattr(self.config, 'analyzer') and hasattr(self.config.analyzer, 'dissonance') and self.config.analyzer.dissonance.enabled:
-            analyzers.append(DissonanceAnalyzer)
-        if hasattr(self.config, 'analyzer') and hasattr(self.config.analyzer, 'tempo') and self.config.analyzer.tempo.enabled:
-            analyzers.append(TempoAnalyzer)
-        # Harmonic topology (H metrics - Fourier balances)
-        if hasattr(self.config, 'analyzer') and hasattr(self.config.analyzer, 'harmonic_topology') and self.config.analyzer.harmonic_topology.enabled:
-            analyzers.append(HarmonicTopologyAnalyzer)
-        # Temporal event structure (T metrics - event density)
-        if hasattr(self.config, 'analyzer') and hasattr(self.config.analyzer, 'eventfulness') and self.config.analyzer.eventfulness.enabled:
-            analyzers.append(EventfulnessAnalyzer)
-        # Tonnetz harmonic analysis
-        if hasattr(self.config, 'analyzer') and hasattr(self.config.analyzer, 'tonnetz') and self.config.analyzer.tonnetz.enabled:
-            analyzers.append(TonnetzAnalyzer)
-        # Segmented per-interval metrics (dict payload)
-        if hasattr(self.config, 'analyzer') and hasattr(self.config.analyzer, 'segmented') and self.config.analyzer.segmented.enabled:
-            analyzers.append(SegmentedAnalyzer)
-        # Chroma features (currently disabled until ChromaAnalyzer is implemented)
-        # if hasattr(self.config, 'analyzer') and hasattr(self.config.analyzer, 'chroma') and self.config.analyzer.chroma.enabled:
-        #     try:
-        #         from tethys_system.analyzer.chroma import ChromaAnalyzer
-        #         analyzers.append(ChromaAnalyzer)
-        #     except ImportError:
-        #         import warnings
-        #         warnings.warn("ChromaAnalyzer not implemented yet. Chroma analyzer will be skipped.")
-        return analyzers
+        """Resolve the enabled analyzers from the config.
+
+        A misspelled analyzer key used to be invisible: the old hasattr chain
+        simply never matched, so "eventfullness" silently dropped the entire T
+        metric family from every row while the run still reported completed.
+        Validating against the registry turns that into an immediate error.
+        """
+        section = getattr(self.config, "analyzer", None)
+        if section is None:
+            raise ValueError("[config] Missing required section: analyzer")
+
+        # Keys starting with "_" are documentation (e.g. _comment), not settings.
+        configured = {k for k in section.keys() if not k.startswith("_")}
+        unknown = configured - set(ANALYZER_REGISTRY) - NON_ANALYZER_SECTIONS
+        if unknown:
+            raise ValueError(
+                f"[config] Unknown analyzer section(s): {sorted(unknown)}. "
+                f"Known analyzers: {sorted(ANALYZER_REGISTRY)}; "
+                f"other allowed sections: {sorted(NON_ANALYZER_SECTIONS)}"
+            )
+
+        return [
+            cls for name, cls in ANALYZER_REGISTRY.items()
+            if getattr(getattr(section, name, None), "enabled", False)
+        ]
 
     def _process_file(self, audio_file: Path) -> pd.DataFrame:
         """Process a single audio file through all enabled analyzers.
@@ -329,16 +353,8 @@ class Orchestrator:
                         results.append(result)
             
             if results:
-                # Extract date and time from filename
-                filename = audio_file.stem
-                parts = filename.split('_')
-                if len(parts) >= 3:
-                    date_str = parts[1]
-                    time_str = parts[2]
-                    date_time_str = f"{date_str} {time_str[:2]}:{time_str[2:4]}:{time_str[4:6]}"
-                else:
-                    date_time_str = "Unknown"
-                
+                date_time_str = _recording_timestamp(audio_file.stem)
+
                 # Add file and date columns to all results
                 for df in results:
                     df['file'] = audio_file.name
@@ -378,21 +394,28 @@ class Orchestrator:
         processed_files = list(self.checkpoint_manager.processed_files)
         missing_files = []
         
+        # Checkpoint keys are relative paths anchored at input_dir.parent (see
+        # _get_relative_path). Resolving them against the process CWD instead
+        # made every entry look missing whenever the job was launched from a
+        # different directory -- and the pruned set was then written out by the
+        # next batch save, permanently losing the record of completed work.
+        base_dir = self.input_dir.parent
         for file_path in processed_files:
-            if not Path(file_path).exists():
-                # Only consider files missing if they are in our input directory
-                file_obj = Path(file_path)
-                if file_obj.parent == self.input_dir:
-                    missing_files.append(file_path)
-        
+            candidate = Path(file_path)
+            if not candidate.is_absolute():
+                candidate = base_dir / candidate
+            if not candidate.exists():
+                missing_files.append(file_path)
+
         if missing_files:
-            print(f"Warning: Found {len(missing_files)} processed files that no longer exist in input directory")
-            # Only remove files that are definitely missing from our input directory
-            for missing_file in missing_files:
-                if missing_file in self.checkpoint_manager._processed_files:
-                    self.checkpoint_manager._processed_files.remove(missing_file)
-            # Note: Don't call _save() here to avoid overwriting checkpoint
-            print(f"Removed {len(missing_files)} non-existent files from memory")
+            # Absence is reported, never acted on: a network mount that is
+            # slow to attach, or a shard directory not yet materialized, is
+            # indistinguishable here from a genuinely deleted recording.
+            print(
+                f"Warning: {len(missing_files)} processed file(s) are not present under "
+                f"{base_dir}. Leaving the checkpoint untouched; "
+                f"e.g. {missing_files[:3]}"
+            )
         
         # Validate batch consistency - but don't auto-fix, just warn
         batch_state = self.checkpoint_manager._batch_state
@@ -972,8 +995,29 @@ class Orchestrator:
                     except StopIteration:
                         continue
                     if not base_header_written:
-                        base_ws.append(list(header))
+                        base_header = list(header)
+                        base_index = {name: i for i, name in enumerate(base_header)}
+                        base_ws.append(base_header)
                         base_header_written = True
+
+                    # Rows are appended positionally, so a batch whose column
+                    # set differs from the first one would write its values
+                    # under the wrong headers. Batches do differ: _process_batch
+                    # drops all-NaN columns, so a metric that is empty for one
+                    # batch disappears from it. Map every row onto the master
+                    # header by name instead.
+                    header_list = list(header)
+                    if header_list != base_header:
+                        extra = [c for c in header_list if c not in base_index]
+                        if extra:
+                            raise RuntimeError(
+                                f"Batch file {f.name} has columns absent from the master "
+                                f"header: {extra}. Cannot merge Excel batches safely."
+                            )
+                        remap = [base_index[c] for c in header_list]
+                    else:
+                        remap = None
+
                     for r in rows_iter:
                         if stop_event is not None and stop_event.is_set():
                             break
@@ -986,10 +1030,16 @@ class Orchestrator:
                             if len(new_title) > 31:
                                 new_title = new_title[:31]
                             base_ws = wb_out.create_sheet(title=new_title)
-                            base_ws.append(list(header))
+                            base_ws.append(base_header)
                             base_rows_in_sheet = 0
                             results_sheets.append(base_ws.title)
-                        base_ws.append(list(r))
+                        if remap is None:
+                            base_ws.append(list(r))
+                        else:
+                            aligned = [None] * len(base_header)
+                            for src, dst in enumerate(remap):
+                                aligned[dst] = r[src]
+                            base_ws.append(aligned)
                         base_rows_in_sheet += 1
                     continue
 
@@ -1206,15 +1256,24 @@ class Orchestrator:
             try:
                 df = read_fn(f)
             except Exception as e:
-                print(f"Warning: failed to read batch file {f}: {e}")
-                continue
+                # Skipping here silently dropped up to batch_size rows from the
+                # master table while the run still reported "completed" and the
+                # checkpoint still claimed those files were processed -- so they
+                # were never recomputed. The batch file is recoverable state;
+                # refuse to build a master table that is missing part of it.
+                raise RuntimeError(
+                    f"Corrupt or unreadable batch file: {f} ({e}). "
+                    f"Delete it and re-run to recompute that batch."
+                ) from e
             if df is None or df.empty:
                 continue
             all_dfs.append(df)
 
         if not all_dfs:
-            print("All batch files are empty or unreadable, no data to aggregate.")
-            return True
+            # Returning True here made run() report status 'completed' with no
+            # master table at all.
+            print("[ERROR] All batch files are empty, no data to aggregate.")
+            return False
 
         # Drop all-NA columns before concat to avoid FutureWarning
         all_dfs = [df.dropna(axis=1, how='all') for df in all_dfs]
@@ -1247,7 +1306,42 @@ class Orchestrator:
         )
         if ok:
             print(f"Master Excel saved: {master_xlsx_path} (rows={len(master_df)})")
+            self._reconcile_master_rows(master_df)
         return ok
+
+    def _reconcile_master_rows(self, master_df) -> None:
+        """Check the master table against the checkpoint and fail loudly on drift.
+
+        Three separate defects each show up here first: duplicated rows from a
+        run interrupted between complete_batch() and add_batch(), rows lost to a
+        batch file deleted by cleanup, and files marked processed whose results
+        never reached a batch file. None of them raised anything on their own --
+        the run reported 'completed' and the drift went into the analysis.
+        """
+        processed = len(self.checkpoint_manager.processed_files)
+        if "file" not in master_df.columns:
+            return
+
+        rows = len(master_df)
+        unique = master_df["file"].nunique()
+
+        if rows != unique:
+            duplicated = master_df["file"].value_counts()
+            duplicated = duplicated[duplicated > 1]
+            raise RuntimeError(
+                f"Master table has {rows} rows for {unique} distinct files. "
+                f"Duplicated: {duplicated.head(5).to_dict()}"
+                f"{' ...' if len(duplicated) > 5 else ''}. "
+                f"This indicates batches were reprocessed after an interrupted run."
+            )
+
+        if unique != processed:
+            raise RuntimeError(
+                f"Master table holds {unique} files but the checkpoint records "
+                f"{processed} as processed. Results and checkpoint have diverged; "
+                f"inspect {self.intermediate_dir} before using these outputs."
+            )
+        print(f"Reconciled: {unique} files in master table == checkpoint processed count")
 
     def _get_relative_path(self, file_path: Path) -> str:
         """Convert file path to relative path for consistent storage"""
@@ -1334,6 +1428,15 @@ class Orchestrator:
         print(f"Files to process: {len(unprocessed_files)}")
         print(f"Progress: {processed_count}/{len(all_audio_files)} files completed")
         
+        if not all_audio_files:
+            # Reporting "completed" for zero files turned every misconfigured
+            # path, unmounted share and un-materialized shard directory into a
+            # silent success with an exit code of 0.
+            raise RuntimeError(
+                f"No .wav files found in {self.input_dir}. "
+                f"Check the input path (matching is case-sensitive on Linux)."
+            )
+
         if not unprocessed_files:
             print("All files have been processed, aggregating existing results...")
             agg_ok = self._aggregate_results(stop_event=stop_event)
@@ -1476,11 +1579,12 @@ class Orchestrator:
                 batch_path = self._process_batch(batch_results_df, current_batch_num, stop_event=stop_event)
 
                 if batch_path:
-                    self.checkpoint_manager.complete_batch(current_batch_num)
-                    # Register all files in a single save (not N separate saves)
-                    self.checkpoint_manager.add_batch([
-                        self._get_relative_path(f) for f in processed_files_in_current_batch
-                    ])
+                    # One atomic save: marking the batch complete and its files
+                    # processed must not be separable by a kill signal.
+                    self.checkpoint_manager.commit_batch(
+                        current_batch_num,
+                        [self._get_relative_path(f) for f in processed_files_in_current_batch],
+                    )
 
                     print(f"Batch {current_batch_num} completed successfully with {len(processed_files_in_current_batch)} files")
                     updated_resume_info = self.checkpoint_manager.get_resume_info()

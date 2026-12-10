@@ -31,19 +31,23 @@ def apply_pcen(Sxx_power, sr, hop_length=512, gain=0.98, bias=2.0, power=0.5, ti
     S_mag = np.sqrt(Sxx_power)
 
     # 2. Apply PCEN
-    # librosa.pcen expects magnitude
-    # Use max_size=S_mag.shape[1] to prevent internal chunking which causes shape issues in librosa 0.11
-    # when processing 2D inputs with default chunking.
+    # librosa.pcen expects magnitude.
+    # max_size is the width of a maximum filter along the FREQUENCY axis:
+    #   R[f, t] = max(S[f - max_size//2 : f + max_size//2, t])
+    # It is NOT a chunk size. Passing the frame count (S_mag.shape[1]) took the
+    # maximum across every frequency bin, flattening each frame's spectrum into
+    # a single value before normalization. 1 is librosa's default and the
+    # standard PCEN formulation (Wang et al. 2017): no cross-frequency filter.
     S_pcen = librosa.pcen(
-        S_mag, 
-        sr=sr, 
-        hop_length=hop_length, 
-        gain=gain, 
-        bias=bias, 
-        power=power, 
-        time_constant=time_constant, 
+        S_mag,
+        sr=sr,
+        hop_length=hop_length,
+        gain=gain,
+        bias=bias,
+        power=power,
+        time_constant=time_constant,
         eps=eps,
-        max_size=S_mag.shape[1]
+        max_size=1,
     )
     
     # 3. Convert back to Power-like domain

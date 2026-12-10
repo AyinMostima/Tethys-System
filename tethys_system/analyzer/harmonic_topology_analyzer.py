@@ -280,7 +280,15 @@ class HarmonicTopologyAnalyzer(BaseAnalyzer):
 
         # Compute power spectrum once (shared across all tuning systems)
         S_power, _freqs = stft_power(y, sr, p.stft, power=2.0)
-        spectral_flatness = compute_spectral_flatness(S_power.ravel())
+
+        # Spectral flatness is defined on a power spectral DENSITY estimate, so
+        # average over time first. Pooling every frame and bin instead
+        # (S_power.ravel()) measures the flatness of single-periodogram bins,
+        # which are chi-squared(2) distributed: E[log S] = log E[S] - gamma, so
+        # even pure white noise converged to exp(-gamma) = 0.5615 rather than
+        # 1.0. The NOISE_DOMINATED gate at 0.8 could therefore never fire.
+        psd = S_power.mean(axis=1) if S_power.ndim == 2 else S_power
+        spectral_flatness = compute_spectral_flatness(psd)
 
         # Initialize output row
         row: Dict[str, Any] = {

@@ -127,11 +127,27 @@ def _get_git_hash() -> Optional[str]:
             cwd=Path(__file__).parent.parent.parent,
             timeout=5
         )
-        if result.returncode == 0:
-            return result.stdout.strip()
+        if result.returncode != 0:
+            return None
+        commit = result.stdout.strip()
+
+        # A bare commit hash claims the results are reproducible by checking it
+        # out. That is only true if the working tree is clean -- otherwise every
+        # row is stamped with a commit that does not contain the code that
+        # produced it. Mark a dirty tree the conventional way.
+        status = subprocess.run(
+            ["git", "status", "--porcelain"],
+            capture_output=True,
+            text=True,
+            cwd=Path(__file__).parent.parent.parent,
+            timeout=5,
+        )
+        if status.returncode == 0 and status.stdout.strip():
+            return f"{commit}-dirty"
+        return commit
     except Exception:
         pass
-    
+
     return None
 
 

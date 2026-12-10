@@ -1,0 +1,90 @@
+{
+  "conda": {
+    "preferred_env_name": "tethys-env",
+    "preferred_python_path": null,
+    "auto_discover": true,
+    "allow_runtime_switch": true
+  },
+  "audio": {
+    "target_sr": null,
+    "mono": true,
+    "denoising_enabled": false,
+    "pyramid_levels": {
+      "L0": 2000,
+      "L1": 8000,
+      "L2": 32000
+    }
+  },
+  "stft": {
+    "n_fft": 4096,
+    "hop_length": 2048,
+    "window": "hann",
+    "center": true
+  },
+  "pcset": {
+    "f_ref": 440.0,
+    "f_min": 55.0,
+    "f_max": 8000.0,
+    "rounding": "nearest",
+    "chroma_power": 2.0,
+    "default_tuning": "12tet",
+    "available_tunings": ["12tet", "24tet", "just", "pythagorean"]
+  },
+  "windowing": {
+    "default_mode": "fixed_sliding",
+    "fixed_sliding": {
+      "window_sec": 4.0,
+      "hop_sec": 2.0,
+      "min_segment_sec": 0.5,
+      "max_segments": 500
+    },
+    "beat_aligned": {
+      "beats_per_window": 4,
+      "beat_hop": 4
+    },
+    "event_adaptive": {
+      "sub_mode": "novelty_peaks",
+      "min_window_sec": 1.0,
+      "max_window_sec": 10.0
+    },
+    "harmonic_change_adaptive": {
+      "smoothing_sigma_frames": 4.0,
+      "peak_prominence": 0.15,
+      "min_window_sec": 1.0
+    }
+  },
+  "fourier_balance": {
+    "aggregation": "frame_robust",
+    "norm": "l2",
+    "trim_ratio": 0.1,
+    "h_delta_zscore": true,
+    "quality_gating": {
+      "enabled": true,
+      "spectral_flatness_threshold": 0.8,
+      "topk_mass_threshold": 0.4,
+      "topk": 3
+    }
+  },
+  "tonality": {
+    "key_profile_model": "krumhansl_temperley_ensemble",
+    "include_church_modes": true,
+    "include_pentatonic_modes": true,
+    "chord_template_decay": 0.6,
+    "hmm_self_transition_prob": 0.92,
+    "active_pitch_threshold_method": "adaptive_std",
+    "active_pitch_threshold_param": 0.85
+  },
+  "ui": {
+    "default_theme": "abyssal_dark",
+    "host": "127.0.0.1",
+    "port": 8865,
+    "target_fps": 60,
+    "slider_debounce_ms": 16
+  },
+  "export": {
+    "midi_ticks_per_beat": 480,
+    "default_bpm": 120.0,
+    "default_voicing": "drop_2_voice_leading",
+    "wav_stem_fade_ms": 10.0
+  }
+}

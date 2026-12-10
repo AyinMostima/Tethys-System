@@ -70,6 +70,28 @@ class DissonanceAnalyzer(BaseAnalyzer):
                 """
                 return np.exp(-(delta_f - peak_freq)**2 / (2 * sigma**2))
             
+            # The peak picker must be able to resolve two partials that are
+            # close enough to actually beat. librosa's peak_pick enforces a
+            # separation of (pre_max + post_max) FFT bins, so the smallest beat
+            # frequency it can ever report is that many bins wide. The Helmholtz
+            # kernel peaks at peak_freq with width sigma and is numerically zero
+            # beyond roughly peak_freq + 3*sigma; if the picker's floor exceeds
+            # that reach, every surviving pair lands in the kernel's tail and
+            # the metric degenerates into numerical residue that still
+            # normalizes to a plausible-looking 0-1 column.
+            bin_hz = sample_rate / n_fft
+            min_separation_hz = (pre_max + post_max) * bin_hz
+            kernel_reach_hz = peak_freq + 3.0 * sigma
+            if min_separation_hz > kernel_reach_hz:
+                raise ValueError(
+                    f"Dissonance peak detection cannot resolve the roughness kernel: "
+                    f"pre_max+post_max={pre_max + post_max} bins at {bin_hz:.2f} Hz/bin "
+                    f"forces beat frequencies >= {min_separation_hz:.1f} Hz, but the kernel "
+                    f"(peak_frequency={peak_freq} Hz, sigma={sigma}) is negligible beyond "
+                    f"{kernel_reach_hz:.1f} Hz. Reduce peak_detection.pre_max/post_max to "
+                    f"<= {max(1, int(kernel_reach_hz / bin_hz / 2))}."
+                )
+
             # 3. Calculate dissonance S_d(t) for each time frame (original logic)
             dissonance_over_time = []
             

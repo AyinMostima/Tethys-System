@@ -8,7 +8,7 @@
 #   - Project files uploaded to $HOME/tethys-dynamics
 #
 # Usage:
-#   ssh your_username@login.hpc.sjtu.edu.cn
+#   ssh your_username@login.hpc.example.edu
 #   cd ~/tethys-dynamics
 #   bash hpc/setup_hpc_env.sh
 ###############################################################################

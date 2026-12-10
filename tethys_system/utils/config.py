@@ -12,6 +12,37 @@ except (ImportError, AttributeError):
     # This is a fallback for when running scripts directly
     PROJECT_ROOT = Path(__file__).parent.parent.parent
 
+class ConfigNode:
+    """A parsed configuration section.
+
+    Defined at module level, not inside _parse_config(), because a locally
+    defined class cannot be pickled: every node would fail with
+    "Can't pickle local object", which blocks joblib's process backends and any
+    other cross-process use of a config.
+    """
+
+    def __init__(self, **kwargs):
+        self.__dict__.update(kwargs)
+
+    def get(self, key, default=None):
+        return getattr(self, key, default)
+
+    def __repr__(self):
+        return f"Config({self.__dict__})"
+
+    def __contains__(self, key):
+        return hasattr(self, key)
+
+    def items(self):
+        return self.__dict__.items()
+
+    def keys(self):
+        return self.__dict__.keys()
+
+    def values(self):
+        return self.__dict__.values()
+
+
 class ConfigManager:
     _instance = None
     _initialized = False
@@ -22,14 +53,16 @@ class ConfigManager:
         return cls._instance
 
     def __init__(self, config_path=None):
-        if self._initialized:
-            return
-            
+        # An explicit config_path always wins. The singleton used to return
+        # early whenever it was already initialized, which silently discarded
+        # the caller's config and handed back the previously loaded one --
+        # callers believed they were analysing config B while every value came
+        # from config A.
         if config_path is not None:
             self.config_path = Path(config_path)
             self.load_config()
             self._initialized = True
-        else:
+        elif not self._initialized:
             # Defer initialization until config_path is explicitly set
             self.config_path = None
             self._config = None
@@ -62,28 +95,6 @@ class ConfigManager:
         for key, value in data.items():
             if isinstance(value, dict):
                 data[key] = self._parse_config(value)
-        
-        class ConfigNode:
-            def __init__(self, **kwargs):
-                self.__dict__.update(kwargs)
-            
-            def get(self, key, default=None):
-                return getattr(self, key, default)
-
-            def __repr__(self):
-                return f"Config({self.__dict__})"
-                
-            def __contains__(self, key):
-                return hasattr(self, key)
-                
-            def items(self):
-                return self.__dict__.items()
-                
-            def keys(self):
-                return self.__dict__.keys()
-                
-            def values(self):
-                return self.__dict__.values()
 
         return ConfigNode(**data)
 
@@ -138,16 +149,71 @@ class ConfigManager:
         else:
             return config_obj
 
+    def __reduce__(self):
+        """Unpickle into an independent shell, never the live singleton.
+
+        The default pickle path reconstructs through ConfigManager.__new__,
+        which hands back the singleton and then overwrites its __dict__ -- so
+        merely unpickling a config would replace the running process's global
+        configuration. Rebuilding into a detached instance also makes configs
+        safe to ship to joblib/multiprocessing workers, where the singleton is
+        uninitialized.
+        """
+        return (_rebuild_config_manager, (dict(self.__dict__),))
+
+    def __copy__(self):
+        """Return an independent shell instead of the singleton.
+
+        ConfigManager.__new__ always hands back the one instance, and
+        copy.copy() routes through __new__. Without this hook, copying a
+        config to modify it returns the global config itself, so the caller
+        silently mutates every later read. VariantConfigBuilder._deep_copy_config
+        does exactly that: it copies the config, then setattr()s the parameter
+        overrides onto the copy. Before this hook the first sensitivity variant
+        permanently rewrote the global config, and every subsequent variant --
+        including the baseline -- inherited the previous variant's overrides.
+
+        The shell shares nothing that callers mutate: _deep_copy_config
+        recursively replaces _config with a private copy right after.
+        """
+        clone = object.__new__(ConfigManager)
+        clone.__dict__.update(self.__dict__)
+        return clone
+
+    def __deepcopy__(self, memo):
+        clone = object.__new__(ConfigManager)
+        memo[id(self)] = clone
+        for key, value in self.__dict__.items():
+            clone.__dict__[key] = copy.deepcopy(value, memo)
+        return clone
+
     def __getattr__(self, name):
-        if not self._initialized or self._config is None:
+        # Dunder probes must raise AttributeError. copy and pickle look for
+        # __copy__ / __deepcopy__ / __reduce_ex__ / __setstate__ and treat any
+        # other exception as a hard failure, so answering RuntimeError here
+        # breaks both protocols (and with them every worker process).
+        if name.startswith("__") and name.endswith("__"):
+            raise AttributeError(name)
+
+        # Read through __dict__ so a detached instance without a _config entry
+        # cannot recurse back into __getattr__.
+        config = self.__dict__.get("_config")
+        if not self.__dict__.get("_initialized", False) or config is None:
             raise RuntimeError("Config not initialized. Call set_config_path() first.")
 
         try:
-            return getattr(self._config, name)
+            return getattr(config, name)
         except AttributeError:
             raise AttributeError(f"'ConfigManager' object has no attribute '{name}'")
 
 # Global instance, but not initialized immediately
+def _rebuild_config_manager(state):
+    """Reconstruct a pickled ConfigManager without touching the singleton."""
+    clone = object.__new__(ConfigManager)
+    clone.__dict__.update(state)
+    return clone
+
+
 _config_manager = ConfigManager()
 
 def get_config():

@@ -15,7 +15,7 @@
 #SBATCH --output=tethys_sens_%j.out
 #SBATCH --error=tethys_sens_%j.err
 #SBATCH --mail-type=end,fail
-#SBATCH --mail-user=YOUR_EMAIL@sjtu.edu.cn
+#SBATCH --mail-user=YOUR_EMAIL@example.com
 
 # Prevent BLAS thread explosion (critical for joblib loky multiprocessing)
 export OMP_NUM_THREADS=1
@@ -26,6 +26,6 @@ export JOBLIB_START_METHOD=loky
 export TF_CPP_MIN_LOG_LEVEL=2
 
 module load miniconda3
-source activate /lustre/home/acct-yinshan/yinshan/.conda/envs/voiceprocgpu/envs/tethys-env
+source activate ${TETHYS_CONDA_ENV:-tethys-env}
 
 python run_sensitivity.py

@@ -7,8 +7,21 @@ from maad import features, sound
 # Suppress runtime warnings from maad and numpy
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="maad")
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="numpy")
-warnings.filterwarnings("ignore", message="Mean of empty slice")
-warnings.filterwarnings("ignore", message="invalid value encountered in divide")
+# Every key AcousticAnalyzer reads from analyzer.acoustic. Kept next to the
+# reads themselves so it cannot drift from them.
+_ACOUSTIC_CONFIG_KEYS = {
+    "enabled",
+    "include_per_bin_indices",
+    "temporal",
+    "spectrogram",
+    "frequency_limits",
+    "mask",
+    "r_compatible",
+    "verbose",
+}
+
+warnings.filterwarnings("ignore", message="Mean of empty slice", module="maad")
+warnings.filterwarnings("ignore", message="invalid value encountered in divide", module="maad")
 
 class AcousticAnalyzer(BaseAnalyzer):
     def run(self):
@@ -54,12 +67,28 @@ class AcousticAnalyzer(BaseAnalyzer):
         
         # Frequency limits - based on examplecode values
         freq_params = getattr(acoustic_config, 'frequency_limits', None) if acoustic_config else None
+
+        # A misspelled key here is silent and consequential: frequency_limits
+        # maps onto maad's flim_antroPh / flim_bioPh, so writing
+        # "frequency_limit" fell back to different bands and flipped the sign of
+        # NDSI with no error. Reject keys nothing reads instead. (A section that
+        # simply omits optional keys is fine -- the documented defaults apply.)
+        if acoustic_config is not None:
+            unknown = {
+                k for k in acoustic_config.keys() if not k.startswith("_")
+            } - _ACOUSTIC_CONFIG_KEYS
+            if unknown:
+                raise ValueError(
+                    f"[config] Unknown key(s) in analyzer.acoustic: {sorted(unknown)}. "
+                    f"Recognized keys: {sorted(_ACOUSTIC_CONFIG_KEYS)}"
+                )
+
         if freq_params:
             flim_low = getattr(freq_params, 'low', [0, 1500])
             flim_mid = getattr(freq_params, 'mid', [1500, 8000])
             flim_hi = getattr(freq_params, 'high', [8000, 20000])
         else:
-            # Default values from examplecode to maintain mathematical consistency
+            # No analyzer.acoustic section at all: library defaults.
             flim_low = [0, 1500]
             flim_mid = [1500, 8000]
             flim_hi = [8000, 20000]

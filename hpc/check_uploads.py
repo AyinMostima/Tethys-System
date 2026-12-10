@@ -5,15 +5,15 @@ to each site subdirectory under a given root path.
 Usage:
     # In IDE: modify ROOT_PATH below, then run directly
     # In terminal:
-    python check_uploads.py /lustre/home/acct-yinshan/yinshan/voice2025
-    python check_uploads.py F:\\Homework\\soundscape\\voice2025
+    python check_uploads.py /path/to/soundscape_data
+    python check_uploads.py /path/to/soundscape_data
 """
 import os
 import sys
 
 # ===== Configuration =====
 # Modify this if running directly in IDE without command-line args
-ROOT_PATH = r"/lustre/home/acct-yinshan/yinshan/voice2025"
+ROOT_PATH = r"/path/to/soundscape_data"
 
 # Required files that must exist in each site subdirectory
 REQUIRED_FILES = [

@@ -15,7 +15,7 @@
 #SBATCH --output=tethys_prod_%j.out
 #SBATCH --error=tethys_prod_%j.err
 #SBATCH --mail-type=end,fail
-#SBATCH --mail-user=YOUR_EMAIL@sjtu.edu.cn
+#SBATCH --mail-user=YOUR_EMAIL@example.com
 
 # Prevent BLAS thread explosion (critical for ThreadPoolExecutor)
 export OMP_NUM_THREADS=1
@@ -25,6 +25,6 @@ export NUMBA_NUM_THREADS=4
 export TF_CPP_MIN_LOG_LEVEL=2
 
 module load miniconda3
-source activate /lustre/home/acct-yinshan/yinshan/.conda/envs/voiceprocgpu/envs/tethys-env
+source activate ${TETHYS_CONDA_ENV:-tethys-env}
 
 python run_calculation

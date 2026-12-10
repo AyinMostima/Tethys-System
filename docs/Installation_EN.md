@@ -62,7 +62,7 @@ The simplest installation method using the provided batch script:
 
 ```powershell
 # 1. Clone the repository
-git clone https://github.com/your-org/tethys-dynamics.git
+git clone https://github.com/AyinMostima/Tethys-System.git
 cd tethys-dynamics
 
 # 2. Run the interactive installer
@@ -183,7 +183,7 @@ fi
 
 ```bash
 # Clone repository
-git clone https://github.com/your-org/tethys-dynamics.git
+git clone https://github.com/AyinMostima/Tethys-System.git
 cd tethys-dynamics
 
 # Create Conda environment

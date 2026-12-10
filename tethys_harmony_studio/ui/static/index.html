@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tethys Harmony Studio | Fourier Balance Analysis and Melody Composition</title>
+  <link rel="stylesheet" href="/static/style.css?v=20261210h" />
+</head>
+<body data-view="listen">
+  <!-- Inline SVG icon sprite (no external assets) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6a.8.8 0 0 0 1.22.68l11-6.8a.8.8 0 0 0 0-1.36l-11-6.8A.8.8 0 0 0 8 5.2z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><rect x="5" y="5.5" width="2.4" height="13" rx="1"/><path d="M19 6.2v11.6a.7.7 0 0 1-1.1.58l-8.2-5.8a.7.7 0 0 1 0-1.16l8.2-5.8a.7.7 0 0 1 1.1.58z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><rect x="16.6" y="5.5" width="2.4" height="13" rx="1"/><path d="M5 6.2v11.6a.7.7 0 0 0 1.1.58l8.2-5.8a.7.7 0 0 0 0-1.16l-8.2-5.8A.7.7 0 0 0 5 6.2z"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><path d="M7 7h9.5l-1.8-1.8 1.4-1.4L20.3 8l-4.2 4.2-1.4-1.4L16.5 9H7a2 2 0 0 0-2 2v1H3v-1a4 4 0 0 1 4-4zm10 10H7.5l1.8 1.8-1.4 1.4L3.7 16l4.2-4.2 1.4 1.4L7.5 15H17a2 2 0 0 0 2-2v-1h2v1a4 4 0 0 1-4 4z"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3.5l5 5-1.4 1.4L13 7.3V16h-2V7.3L8.4 9.9 7 8.5l5-5zM5 18.5h14v2H5v-2z"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><path d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm2.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM8.5 14a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M11 4h2v8.7l2.6-2.6L17 11.5l-5 5-5-5 1.4-1.4 2.6 2.6V4zM5 18.5h14v2H5v-2z"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M10 4.5l9-2v12.2a3.3 3.3 0 1 1-2-3V6.9l-5 1.1v8.7a3.3 3.3 0 1 1-2-3V4.5z"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#section-hero" data-i18n="a11y.skip">Skip to main content</a>
+
+  <!-- =======================================================================
+       1. Single Global Top Bar (Pure Black #000000, 52px): brand, workflow
+          steps with scroll-spy, runtime status, language switch, help
+       ======================================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#section-hero" aria-label="Tethys Harmony Studio">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M3.4 13.2c2.1 0 2.1-4.6 4.3-4.6s2.1 7 4.3 7 2.1-9.4 4.3-9.4 2.1 5.6 4.3 5.6" fill="none" stroke="#2997ff" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Tethys Harmony Studio</span>
+      </a>
+
+      <div class="view-switch" role="group" aria-label="Page" data-i18n-attr="aria-label:view.aria">
+        <button type="button" data-view-btn="listen" class="active" aria-pressed="true" data-i18n="view.listen" data-i18n-attr="title:view.listenTip">Listening</button>
+        <button type="button" data-view-btn="compose" aria-pressed="false" data-i18n="view.compose" data-i18n-attr="title:view.composeTip">Composer</button>
+      </div>
+
+      <nav class="step-nav" data-view-nav="compose" aria-label="Composer steps" data-i18n-attr="aria-label:cnav.aria">
+        <a href="#cmp-source" data-step="cmp-source"><span class="step-num">1</span><span data-i18n="cnav.source">Source</span></a>
+        <a href="#cmp-lab" data-step="cmp-lab"><span class="step-num">2</span><span data-i18n="cnav.lab">Balance lab</span></a>
+        <a href="#cmp-plan" data-step="cmp-plan"><span class="step-num">3</span><span data-i18n="cnav.plan">Sections</span></a>
+        <a href="#cmp-result" data-step="cmp-result"><span class="step-num">4</span><span data-i18n="cnav.result">Result</span></a>
+        <a href="#cmp-prompt" data-step="cmp-prompt"><span class="step-num">5</span><span data-i18n="cnav.prompt">AI prompt</span></a>
+        <a href="#section-guide" data-step="section-guide"><span class="step-num">?</span><span data-i18n="nav.guide">Guide</span></a>
+      </nav>
+
+      <nav class="step-nav" data-view-nav="listen" aria-label="Workflow" data-i18n-attr="aria-label:nav.aria">
+        <a href="#section-hero" data-step="section-hero"><span class="step-num">1</span><span data-i18n="nav.listen">Listen</span></a>
+        <a href="#section-fourier" data-step="section-fourier"><span class="step-num">2</span><span data-i18n="nav.analyze">Analyze</span></a>
+        <a href="#section-geometry" data-step="section-geometry"><span class="step-num">3</span><span data-i18n="nav.inspect">Inspect</span></a>
+        <a href="#section-advanced" data-step="section-advanced"><span class="step-num">4</span><span data-i18n="nav.workstation">Workstation</span></a>
+        <a href="#section-guide" data-step="section-guide"><span class="step-num">?</span><span data-i18n="nav.guide">Guide</span></a>
+      </nav>
+
+      <div class="topbar-tools">
+        <label class="env-chip" data-i18n-attr="title:nav.envTip" title="Python environment running the analysis engine">
+          <span id="envDot" class="status-dot"></span>
+          <select id="condaSelect" class="conda-select-compact" data-i18n-attr="aria-label:nav.envTip" aria-label="Python environment"></select>
+        </label>
+        <span id="latencyBadge" class="latency-chip" data-i18n-attr="title:nav.latencyTip" title="Duration of the last analysis run">-- ms</span>
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="zh" lang="zh-CN">中文</button>
+          <button type="button" data-lang="en" lang="en">EN</button>
+        </div>
+        <button id="btnHelp" class="icon-btn" type="button" data-i18n-attr="title:nav.helpTip;aria-label:nav.helpTip" title="Keyboard shortcuts and help (?)">?</button>
+      </div>
+    </div>
+    <div id="busyBar" class="busy-bar" aria-hidden="true"></div>
+  </header>
+
+  <main>
+  <!-- =======================================================================
+       TILE 1 (Light #ffffff): Hero, Audio Intake, Track Overview & Waveform Stage
+       ======================================================================= -->
+  <section id="section-hero" class="tile tile-light">
+    <div class="tile-inner">
+      <div class="tile-header-centered">
+        <p class="eyebrow" data-i18n="hero.eyebrow">Fourier Balance &middot; Tonality &middot; Listening Evidence</p>
+        <h1 class="hero-display" data-i18n="hero.title">Auditory Verification of Fourier Balance</h1>
+        <p class="lead-copy" data-i18n="hero.lead">
+          Each case pairs a field recording with its F1&ndash;F6 Fourier balance curves. Listen to
+          the original audio, overlay the extracted chords, and compare a melody generated from the
+          same balance profile.
+        </p>
+      </div>
+
+      <ol class="quickstart" aria-label="Verification steps" data-i18n-attr="aria-label:qs.aria">
+        <li><span class="qs-num">1</span><div><strong data-i18n="qs.t1">Play the recording</strong><span data-i18n="qs.d1">Select a case and follow the synced playback cursor across all views.</span></div></li>
+        <li><span class="qs-num">2</span><div><strong data-i18n="qs.t2">Inspect metrics</strong><span data-i18n="qs.d2">Follow the six Fourier balance curves (F1 to F6), &Delta;H, and key estimates window by window.</span></div></li>
+        <li><span class="qs-num">3</span><div><strong data-i18n="qs.t3">Check harmony by ear</strong><span data-i18n="qs.d3">Overlay extracted chords and compare a generated melody with the same balance.</span></div></li>
+        <li><span class="qs-num">4</span><div><strong data-i18n="qs.t4">Test local audio</strong><span data-i18n="qs.d4">Drop any local audio file to run the same analysis (optional).</span></div></li>
+      </ol>
+
+      <!-- Paper listening showcase: one-click cases + three-key A/B verification -->
+      <div class="showcase" id="showcase">
+        <div class="showcase-head">
+          <h2 class="showcase-title"><span class="card-kicker" data-i18n="sc.kicker">Paper listening examples</span> <span data-i18n="sc.title">Select a case and listen</span></h2>
+          <p class="showcase-hint" data-i18n="sc.hint">All card metrics are computed live from the audio by the analysis engine.</p>
+        </div>
+
+        <div class="showcase-body">
+        <div id="showcaseCases" class="case-grid" role="group" data-i18n-attr="aria-label:sc.casesAria" aria-label="Listening cases"></div>
+
+        <div class="verify-panel" id="verifyPanel">
+          <div class="verify-top">
+            <div class="verify-now">
+              <div class="verify-kicker" data-i18n="sc.nowKicker">Now listening</div>
+              <div id="showcaseNowTitle" class="verify-title">&ndash;</div>
+              <div id="showcaseNowNote" class="verify-note"></div>
+            </div>
+            <div id="showcaseReadout" class="verify-readout"></div>
+          </div>
+
+          <div class="verify-canvas-wrap">
+            <canvas id="canvasShowcaseMini" tabindex="0" data-i18n-attr="aria-label:sc.miniAria" aria-label="F1 to F6 over time with playback cursor"></canvas>
+          </div>
+          <div class="verify-legend">
+            <span class="legend-dot"><span class="legend-swatch" style="background:#00F5D4;"></span><span data-i18n="sc.legF5">F5 consonance</span></span>
+            <span class="legend-dot"><span class="legend-swatch" style="background:#FF4D6D;"></span><span data-i18n="sc.legF4">F4 tension</span></span>
+            <span class="legend-dot"><span class="legend-swatch" style="background:rgba(255,255,255,0.4);"></span><span data-i18n="sc.legOther">F1, F2, F3, F6</span></span>
+            <span class="legend-dot"><span class="legend-swatch" style="background:#FFB703;"></span><span data-i18n="sc.legMark">Listening cue</span></span>
+            <span class="verify-legend-tip" data-i18n="sc.miniTip">Click the curves to seek</span>
+          </div>
+
+          <div class="verify-keys">
+            <div class="verify-key">
+              <button id="btnListenOriginal" class="key-btn" type="button" data-listen="original" aria-pressed="false">
+                <span class="key-num">1</span>
+                <svg class="key-icon" aria-hidden="true"><use href="#i-play"/></svg>
+                <span data-i18n="sc.k1">Play original</span>
+              </button>
+              <p class="key-desc" data-i18n="sc.k1d">Plays the unmodified recording while the playback cursor tracks the waveform, chroma, and F1&ndash;F6 curves together.</p>
+            </div>
+            <div class="verify-key">
+              <button id="btnListenOverlay" class="key-btn" type="button" data-listen="overlay" aria-pressed="false">
+                <span class="key-num">2</span>
+                <svg class="key-icon" aria-hidden="true"><use href="#i-play"/></svg>
+                <span data-i18n="sc.k2">Original with chord overlay</span>
+              </button>
+              <p class="key-desc" data-i18n="sc.k2d">Plays each window's extracted chord through the built-in synth alongside the source recording so you can judge harmonic alignment by ear.</p>
+            </div>
+            <div class="verify-key">
+              <div class="key-head">
+                <span class="key-num">3</span>
+                <strong data-i18n="sc.k3">Compare rebuilt melody</strong>
+              </div>
+              <div class="ab-switch" role="group" data-i18n-attr="aria-label:sc.k3" aria-label="Compare rebuilt melody">
+                <button type="button" data-listen="original" data-ab="1" aria-pressed="false" data-i18n="sc.abOriginal">Original</button>
+                <button type="button" data-listen="rebuilt" data-ab="1" aria-pressed="false" data-i18n="sc.abRebuilt">Rebuilt melody</button>
+                <button type="button" data-listen="duet" data-ab="1" aria-pressed="false" data-i18n="sc.abDuet">Duet</button>
+              </div>
+              <p class="key-desc"><span data-i18n="sc.k3d">Plays a generated melody matching the source F(12, b) balance while keeping the current playback position across switches.</span> <span id="showcaseFidelity" class="key-fidelity"></span></p>
+            </div>
+          </div>
+
+          <div class="verify-foot">
+            <button id="btnCopyDeepLink" class="btn-secondary-pill-compact on-dark" type="button" data-i18n-attr="title:sc.copyTip" title="">
+              <span data-i18n="sc.copy">Copy link to this moment</span>
+            </button>
+            <code id="deepLinkPreview" class="deep-link"></code>
+            <button id="btnComposeFromCase" class="btn-secondary-pill-compact on-dark" type="button" data-goto-view="compose" data-i18n-attr="title:sc.composeTip" title="">
+              <svg aria-hidden="true"><use href="#i-note"/></svg><span data-i18n="sc.compose">Compose from this recording</span>
+            </button>
+            <a class="verify-more" href="#section-fourier" data-i18n="sc.more">View all curves and controls</a>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- Focal Visual Stage (Single permitted system product-shadow) -->
+      <div class="stage-frame-light">
+        <div class="stage-caption-row">
+          <span class="stage-title" data-i18n="v1.title">View 1 &middot; Waveform and 12-pitch-class chroma</span>
+          <div class="legend-strip">
+            <span class="legend-dot"><span class="legend-swatch" style="background:#00F5D4;"></span><span data-i18n="q.RELIABLE">Reliable</span></span>
+            <span class="legend-dot"><span class="legend-swatch" style="background:#FFB703;"></span><span data-i18n="q.UNRELIABLE">Unstable</span></span>
+            <span class="legend-dot"><span class="legend-swatch" style="background:#64748B;"></span><span data-i18n="q.NOISE_DOMINATED">Noise-dominated</span></span>
+          </div>
+        </div>
+        <div class="canvas-stack" id="waveformStack">
+          <canvas id="canvasWaveformBase"></canvas>
+          <canvas id="canvasWaveformOverlay" tabindex="0" data-i18n-attr="aria-label:v1.aria" aria-label="Waveform timeline"></canvas>
+          <div id="stageEmpty" class="stage-empty" data-i18n="v1.empty">Loading audio&hellip;</div>
+        </div>
+        <div class="gesture-row">
+          <span><kbd data-i18n="g.click">Click</kbd> <span data-i18n="g.clickDo">select a window and seek</span></span>
+          <span><kbd data-i18n="g.drag">Drag</kbd> <span data-i18n="g.dragDo">define a custom interval</span></span>
+          <span><kbd data-i18n="g.dbl">Double-click</kbd> <span data-i18n="g.dblDo">loop that window</span></span>
+        </div>
+      </div>
+
+      <!-- Track overview: one glance at what the analysis found -->
+      <div id="trackOverview" class="stat-strip" aria-live="polite"></div>
+
+      <!-- Optional: analyze your own recording -->
+      <details id="ownAudio" class="own-audio">
+        <summary>
+          <span class="own-audio-title" data-i18n="own.title">Analyze your own recording (optional)</span>
+          <span class="own-audio-hint" data-i18n="own.hint">Drop a file anywhere on this page or open the import panel</span>
+        </summary>
+        <div class="own-audio-body">
+          <div class="intake-grid">
+            <div id="dropZone" class="intake-card dropzone" tabindex="0" role="button" data-i18n-attr="aria-label:hero.dropTitle" aria-label="Drop an audio file here or click to browse">
+              <svg class="intake-icon" aria-hidden="true"><use href="#i-upload"/></svg>
+              <div class="intake-title" data-i18n="hero.dropTitle">Drop an audio file here or click to browse</div>
+              <div class="intake-hint" data-i18n="hero.dropHint">Supports WAV, MP3, FLAC, OGG, and M4A</div>
+              <input id="audioUploadInput" class="hidden-input" type="file" accept=".wav,.mp3,.flac,.ogg,.m4a,audio/*" />
+            </div>
+
+            <div class="intake-card">
+              <div class="card-kicker" data-i18n="hero.sampleKicker">Bundled samples</div>
+              <label class="intake-label" for="exampleAudioSelect" data-i18n="hero.sampleLabel">Load a field recording included with Tethys</label>
+              <select id="exampleAudioSelect" class="select-pill"></select>
+              <button id="btnLoadExample" class="btn-secondary-pill-compact" type="button" data-i18n="hero.sampleBtn">Load sample</button>
+            </div>
+
+            <div class="intake-card">
+              <div class="card-kicker" data-i18n="hero.pathKicker">Local file path</div>
+              <label class="intake-label" for="localFilePathInput" data-i18n="hero.pathLabel">Read a file directly from disk without uploading</label>
+              <input type="text" id="localFilePathInput" class="search-input-pill" spellcheck="false"
+                     data-i18n-attr="placeholder:hero.pathPlaceholder" placeholder="e.g. D:\music\song.wav" />
+              <button id="btnLoadPath" class="btn-secondary-pill-compact" type="button" data-i18n="hero.pathBtn">Open file</button>
+            </div>
+          </div>
+
+          <div class="loaded-row">
+            <span class="loaded-label" data-i18n="hero.loaded">Loaded tracks</span>
+            <div id="loadedTracksList" class="chip-row"></div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       TILE 2 (Near-Black #272729): Fourier Balance Analysis & Windowing Studio
+       ======================================================================= -->
+  <section id="section-fourier" class="tile tile-dark">
+    <div class="tile-inner">
+      <div class="tile-header-centered">
+        <p class="eyebrow" data-i18n="fx.eyebrow">Step 2 &middot; Analyze</p>
+        <h2 class="display-lg" data-i18n="fx.title">Fourier Balance Over Time</h2>
+        <p class="lead-copy" data-i18n="fx.lead">
+          Divide the recording into time windows and track all six harmonic symmetry components,
+          including fifth consonance (F5), octatonic tension (F4), and whole-tone color (F6).
+          Parameter updates recompute immediately from cached features.
+        </p>
+      </div>
+
+      <!-- Windowing & Analysis Controls -->
+      <div class="utility-card-dark control-panel">
+        <div class="panel-head">
+          <div>
+            <div class="card-kicker" data-i18n="fx.modeKicker">Window slicing mode</div>
+            <div class="chip-row" id="windowModeChips" role="radiogroup">
+              <button class="option-chip selected" data-window-mode="fixed_sliding" type="button" data-i18n="wm.fixed_sliding">Fixed sliding</button>
+              <button class="option-chip" data-window-mode="beat_aligned" type="button" data-i18n="wm.beat_aligned">Beat / bar aligned</button>
+              <button class="option-chip" data-window-mode="event_adaptive" type="button" data-i18n="wm.event_adaptive">Acoustic events</button>
+              <button class="option-chip" data-window-mode="harmonic_change_adaptive" type="button" data-i18n="wm.harmonic_change_adaptive">Harmonic change (HCDF)</button>
+              <button class="option-chip" data-window-mode="custom_intervals" type="button" data-i18n="wm.custom_intervals">Custom intervals</button>
+            </div>
+          </div>
+          <button id="btnResetAnalysis" class="btn-ghost-on-dark" type="button" data-i18n="fx.reset">Reset defaults</button>
+        </div>
+        <p id="windowModeDesc" class="mode-desc"></p>
+
+        <!-- Only the parameters of the selected mode are shown -->
+        <div class="control-grid-3 mode-params">
+          <div class="field" data-modes="fixed_sliding">
+            <label for="sliderWinSec"><span data-i18n="fx.winLen">Window length</span> <strong id="valWinSec">3.00</strong> s
+              <span class="tip" tabindex="0" data-i18n-attr="data-tip:tip.winLen" data-tip="">i</span></label>
+            <input type="range" id="sliderWinSec" min="0.50" max="15.0" step="0.10" value="3.0" />
+            <div class="range-ends"><span>0.5 s</span><span>15 s</span></div>
+          </div>
+          <div class="field" data-modes="fixed_sliding">
+            <label for="sliderHopSec"><span data-i18n="fx.hop">Hop step</span> <strong id="valHopSec">2.00</strong> s
+              <span class="tip" tabindex="0" data-i18n-attr="data-tip:tip.hop" data-tip="">i</span></label>
+            <input type="range" id="sliderHopSec" min="0.25" max="10.0" step="0.05" value="2.0" />
+            <div class="range-ends"><span>0.25 s</span><span id="valOverlap" class="range-mid"></span><span>10 s</span></div>
+          </div>
+
+          <div class="field" data-modes="beat_aligned">
+            <label for="inputBarsPerWindow"><span data-i18n="fx.bars">Bars per window</span>
+              <span class="tip" tabindex="0" data-i18n-attr="data-tip:tip.bars" data-tip="">i</span></label>
+            <input type="number" id="inputBarsPerWindow" min="1" max="16" step="1" value="1" />
+          </div>
+          <div class="field" data-modes="beat_aligned">
+            <label for="inputBeatsPerBar"><span data-i18n="fx.beats">Beats per bar</span></label>
+            <input type="number" id="inputBeatsPerBar" min="1" max="12" step="1" value="4" />
+          </div>
+
+          <div class="field" data-modes="event_adaptive harmonic_change_adaptive">
+            <label for="sliderMinWin"><span data-i18n="fx.minWin">Shortest window</span> <strong id="valMinWin">0.50</strong> s</label>
+            <input type="range" id="sliderMinWin" min="0.2" max="10" step="0.1" value="0.5" />
+            <div class="range-ends"><span>0.2 s</span><span>10 s</span></div>
+          </div>
+          <div class="field" data-modes="event_adaptive harmonic_change_adaptive">
+            <label for="sliderMaxWin"><span data-i18n="fx.maxWin">Longest window</span> <strong id="valMaxWin">6.00</strong> s</label>
+            <input type="range" id="sliderMaxWin" min="1" max="30" step="0.5" value="6" />
+            <div class="range-ends"><span>1 s</span><span>30 s</span></div>
+          </div>
+          <div class="field" data-modes="harmonic_change_adaptive">
+            <label for="sliderSigma"><span data-i18n="fx.sigma">Smoothing</span> <strong id="valSigma">3.0</strong>
+              <span class="tip" tabindex="0" data-i18n-attr="data-tip:tip.sigma" data-tip="">i</span></label>
+            <input type="range" id="sliderSigma" min="0.5" max="20" step="0.5" value="3" />
+            <div class="range-ends"><span data-i18n="fx.sharp">sharp</span><span data-i18n="fx.smooth">smooth</span></div>
+          </div>
+          <div class="field" data-modes="harmonic_change_adaptive">
+            <label for="sliderProminence"><span data-i18n="fx.prom">Peak threshold</span> <strong id="valProminence">0.12</strong>
+              <span class="tip" tabindex="0" data-i18n-attr="data-tip:tip.prom" data-tip="">i</span></label>
+            <input type="range" id="sliderProminence" min="0.01" max="1" step="0.01" value="0.12" />
+            <div class="range-ends"><span data-i18n="fx.moreCuts">more cuts</span><span data-i18n="fx.fewerCuts">fewer cuts</span></div>
+          </div>
+
+          <div class="field field-wide" data-modes="custom_intervals">
+            <label><span data-i18n="fx.customLabel">Custom intervals</span></label>
+            <div id="customIntervalsBox" class="chip-row"></div>
+            <button id="btnClearIntervals" class="btn-ghost-on-dark" type="button" data-i18n="fx.clearIntervals">Clear all intervals</button>
+          </div>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <!-- Settings shared by all modes -->
+        <div class="control-grid-4">
+          <div class="field">
+            <label for="aggModeSelect"><span data-i18n="fx.agg">Aggregation</span>
+              <span class="tip" tabindex="0" data-i18n-attr="data-tip:tip.agg" data-tip="">i</span></label>
+            <select id="aggModeSelect">
+              <option value="frame_robust" data-i18n="agg.frame_robust">Median and IQR</option>
+              <option value="frame_mean" data-i18n="agg.frame_mean">Frame mean</option>
+              <option value="global_sum" data-i18n="agg.global_sum">Window chroma sum</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="normModeSelect"><span data-i18n="fx.norm">Normalization</span>
+              <span class="tip" tabindex="0" data-i18n-attr="data-tip:tip.norm" data-tip="">i</span></label>
+            <select id="normModeSelect">
+              <option value="l2" data-i18n="norm.l2">L2 unit norm</option>
+              <option value="l1" data-i18n="norm.l1">L1 probability</option>
+              <option value="max" data-i18n="norm.max">Max norm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sliderTranspose"><span data-i18n="fx.transpose">Transpose source</span> <strong id="valTranspose">0</strong> <span data-i18n="u.st">st</span>
+              <span class="tip" tabindex="0" data-i18n-attr="data-tip:tip.transpose" data-tip="">i</span></label>
+            <input type="range" id="sliderTranspose" min="-12" max="12" step="1" value="0" />
+            <div class="range-ends"><span>-12</span><span>0</span><span>+12</span></div>
+          </div>
+          <div class="field field-check">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkMultiTuning" />
+              <span data-i18n="fx.multiTuning">Compare 4 tuning systems</span>
+              <span class="tip" tabindex="0" data-i18n-attr="data-tip:tip.multiTuning" data-tip="">i</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="analysisSummary" class="panel-foot" aria-live="polite"></div>
+      </div>
+
+      <!-- F1..F6 reading guide -->
+      <details class="guide-details" id="balanceGuideDetails">
+        <summary data-i18n="fx.guideSummary">Definitions of F1&ndash;F6</summary>
+        <div id="balanceGuide" class="balance-guide"></div>
+      </details>
+
+      <!-- View 2 -->
+      <div class="stage-frame-dark stage-gap">
+        <div class="stage-caption-row">
+          <span class="stage-title" data-i18n="v2.title">View 2 &middot; Fourier balance F1&ndash;F6 and &Delta;H arc</span>
+          <div class="legend-strip">
+            <div id="balanceLegend" class="legend-strip"></div>
+            <button id="btnToggleView2Style" class="btn-secondary-pill-compact btn-tiny" type="button"></button>
+            <button id="btnToggleView2Scale" class="btn-secondary-pill-compact btn-tiny" type="button"></button>
+          </div>
+        </div>
+        <canvas id="canvasFourierBase" class="fluid-canvas"></canvas>
+        <p class="stage-foot" data-i18n="v2.foot">Click any legend item to toggle that curve. The lower band plots &Delta;H = F5 &minus; F4, where green marks fifth-led consonance and red marks octatonic tension.</p>
+      </div>
+
+      <!-- View 3 -->
+      <div class="stage-frame-dark">
+        <div class="stage-caption-row">
+          <span class="stage-title" data-i18n="v3.title">View 3 &middot; Key ribbon, chord tracks, and active pitch roll</span>
+          <span class="stage-hint" data-i18n="v3.hint">Colors follow the circle of fifths</span>
+        </div>
+        <canvas id="canvasRibbonBase" class="fluid-canvas"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       TILE 4 (Near-Black 2 #2a2a2c): Harmonic Geometry & Selected Window Inspector
+       ======================================================================= -->
+  <section id="section-geometry" class="tile tile-dark-2">
+    <div class="tile-inner">
+      <div class="tile-header-centered">
+        <p class="eyebrow" data-i18n="gm.eyebrow">Step 3 &middot; Inspect</p>
+        <h2 class="display-lg" data-i18n="gm.title">Harmonic Geometry and Window Details</h2>
+        <p class="lead-copy" data-i18n="gm.lead">
+          Examine a single window through its six-component balance radar, phasor compass,
+          Tonnetz path, and position across all loaded tracks.
+        </p>
+      </div>
+
+      <div class="utility-grid-3 stage-gap">
+        <div class="stage-frame-dark">
+          <div class="stage-caption-row">
+            <span class="stage-title" data-i18n="v4.title">View 4 &middot; Balance radar and phasor compass</span>
+            <button id="btnToggleCompassOrder" class="btn-secondary-pill-compact btn-tiny" type="button"></button>
+          </div>
+          <div class="dual-polar-grid">
+            <canvas id="canvasRadar" class="fluid-canvas square-canvas"></canvas>
+            <canvas id="canvasCompass" class="fluid-canvas square-canvas"></canvas>
+          </div>
+          <div class="legend-strip stage-legend">
+            <span class="legend-dot"><span class="legend-swatch sw-bar" style="background:#2997ff;"></span><span data-i18n="v4.lSel">Selected window</span></span>
+            <span class="legend-dot"><span class="legend-swatch sw-bar" style="background:#cccccc;"></span><span data-i18n="v4.lMean">Track mean</span></span>
+            <span id="tuningLegend" class="legend-strip"></span>
+          </div>
+        </div>
+
+        <div class="stage-frame-dark">
+          <div class="stage-caption-row">
+            <span class="stage-title" data-i18n="v5.title">View 5 &middot; Tonnetz lattice path</span>
+            <span class="stage-hint" data-i18n="v5.hint">Centroid path and tonal hull</span>
+          </div>
+          <canvas id="canvasTonnetz" class="fluid-canvas geo-canvas"></canvas>
+          <div class="legend-strip stage-legend">
+            <span class="legend-dot"><span class="legend-swatch" style="background:#00F5D4;"></span><span data-i18n="v5.lStart">Start</span></span>
+            <span class="legend-dot"><span class="legend-swatch" style="background:#ff4d6d;"></span><span data-i18n="v5.lEnd">End</span></span>
+            <span class="legend-dot"><span class="legend-swatch" style="background:#2997ff;"></span><span data-i18n="v4.lSel">Selected window</span></span>
+          </div>
+        </div>
+
+        <div class="stage-frame-dark">
+          <div class="stage-caption-row">
+            <span class="stage-title" data-i18n="v6.title">View 6 &middot; Consonance vs. tension map</span>
+            <span class="stage-hint" data-i18n="v6.hint">One point per window &middot; 95% ellipse per track</span>
+          </div>
+          <canvas id="canvasPhaseSpace" class="fluid-canvas geo-canvas"></canvas>
+          <div id="phaseLegend" class="legend-strip stage-legend"></div>
+        </div>
+      </div>
+
+      <!-- Selected Window Inspector & Real-Time WebAudio Audition -->
+      <div class="utility-card-dark">
+        <div class="stage-caption-row inspector-head">
+          <div>
+            <div class="card-kicker" data-i18n="in.kicker">Window inspector</div>
+            <div id="inspectorHeader" class="display-md inspector-title">--</div>
+            <div id="inspectorSub" class="inspector-sub"></div>
+          </div>
+          <div class="chip-row">
+            <button id="btnAuditionChord" class="btn-primary-compact" type="button">
+              <svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="in.playChord">Play chord</span>
+            </button>
+            <button id="btnAuditionScale" class="btn-secondary-pill-compact" type="button" data-i18n="in.playScale">Play scale</button>
+            <button id="btnLoopWindow" class="btn-secondary-pill-compact" type="button" data-i18n="in.loop">Loop window</button>
+            <button id="btnAddToBasket" class="btn-secondary-pill-compact" type="button" data-i18n="in.addBasket">Add to basket</button>
+          </div>
+        </div>
+
+        <div class="inspector-grid">
+          <!-- Column 1: keyboard, key candidates, balance meters -->
+          <div class="inspector-col">
+            <div class="field-heading on-dark" data-i18n="in.kbHead">Window pitch classes</div>
+            <div id="miniKeyboard" class="mini-keyboard" data-i18n-attr="aria-label:in.kbAria" aria-label="Pitch classes"></div>
+            <div class="legend-strip kb-legend">
+              <span class="legend-dot"><span class="legend-swatch sw-bar" style="background:#2997ff;"></span><span data-i18n="in.kbChord">Chord tone</span></span>
+              <span class="legend-dot"><span class="legend-swatch sw-ring"></span><span data-i18n="in.kbScale">Suggested scale</span></span>
+              <span class="legend-dot legend-hint" data-i18n="in.kbHint">Bar height shows energy &middot; click any key to audition</span>
+            </div>
+
+            <div class="field-heading on-dark" data-i18n="in.keyHead">Top key candidates</div>
+            <div id="keyCandidates" class="meter-list"></div>
+
+            <div class="field-heading on-dark" data-i18n="in.balHead">Window balance profile</div>
+            <div id="balanceMeters" class="meter-list"></div>
+          </div>
+
+          <!-- Column 2: facts -->
+          <div class="inspector-col">
+            <div class="field-heading on-dark" data-i18n="in.factsHead">Metrics</div>
+            <div id="inspectorMetrics" class="kv-list"></div>
+            <div id="inspectorAdviceSlot"></div>
+          </div>
+
+          <!-- Column 3: audition mixer -->
+          <div class="inspector-col">
+            <div class="field-heading on-dark" data-i18n="in.mixHead">Audition</div>
+            <div class="field">
+              <label for="synthTimbreSelect" data-i18n="in.timbre">Synth timbre</label>
+              <select id="synthTimbreSelect">
+                <option value="warm_pad" data-i18n="st.warm_pad">Warm analog pad</option>
+                <option value="rhodes_ep" data-i18n="st.rhodes_ep">Rhodes electric piano</option>
+                <option value="string_ensemble" data-i18n="st.string_ensemble">Chamber strings</option>
+                <option value="harmonic_bell" data-i18n="st.harmonic_bell">Harmonic bell</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="voicingModeSelect"><span data-i18n="in.voicing">Chord voicing</span>
+                <span class="tip" tabindex="0" data-i18n-attr="data-tip:tip.voicing" data-tip="">i</span></label>
+              <select id="voicingModeSelect">
+                <option value="drop_2_voice_leading" data-i18n="vo.drop_2_voice_leading">Drop-2 smooth voice leading</option>
+                <option value="open_fifth_cinematic" data-i18n="vo.open_fifth_cinematic">Open fifths</option>
+                <option value="close_triad" data-i18n="vo.close_triad">Close triad</option>
+                <option value="fourier_weighted" data-i18n="vo.fourier_weighted">Weighted by pitch energy</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sliderAudioVol"><span data-i18n="in.volOrig">Source volume</span> <strong id="valAudioVol">85</strong>%</label>
+              <input type="range" id="sliderAudioVol" min="0" max="100" step="5" value="85" />
+            </div>
+            <div class="field">
+              <label for="sliderSynthVol"><span data-i18n="in.volSynth">Synth volume</span> <strong id="valSynthVol">75</strong>%</label>
+              <input type="range" id="sliderSynthVol" min="0" max="100" step="5" value="75" />
+            </div>
+            <p class="muted-caption" data-i18n="in.syncHint">Enable Chord sync in the bottom transport bar to hear each window's chord alongside the source recording.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       ADVANCED: composing lab, window browser, basket and exports stay available
+       but folded, so the first visit stays on the listening evidence
+       ======================================================================= -->
+  <section id="section-advanced" class="tile tile-light advanced-gate">
+    <div class="tile-inner">
+      <div class="advanced-head">
+        <div>
+          <p class="eyebrow" data-i18n="adv2.eyebrow">Workstation</p>
+          <h2 class="display-md" data-i18n="adv2.title">Composition Lab and Exports</h2>
+          <p class="advanced-lead" data-i18n="adv2.lead">Melody variation and balance shifting, window filtering, composition basket, DAW markers, and 15 export formats.</p>
+          <p class="advanced-lead advanced-composer-link"><a href="?view=compose" data-goto-view="compose" data-i18n="adv2.composer">For several sections or a balance shaped by hand, open the Composer.</a></p>
+        </div>
+        <button id="btnToggleAdvanced" class="btn-primary" type="button" aria-expanded="false" aria-controls="advancedBody">
+          <span data-i18n="adv2.open">Open workstation</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div id="advancedBody" hidden>
+  <!-- =======================================================================
+       TILE 3 (Parchment #f5f5f7): Fourier-Preserving Melody & Synthesis Studio
+       ======================================================================= -->
+  <section id="section-melody" class="tile tile-parchment">
+    <div class="tile-inner">
+      <div class="tile-header-centered">
+        <p class="eyebrow" data-i18n="ml.eyebrow">Workstation &middot; Compose</p>
+        <h2 class="display-lg" data-i18n="ml.title">Fourier-Constrained Melody Generation</h2>
+        <p class="lead-copy" data-i18n="ml.lead">
+          Generate lead melodies, chord pads, and bass lines that preserve the recording's Fourier
+          balance, or apply transpositions, inversions, homometric pitch sets, and targeted shifts.
+        </p>
+      </div>
+
+      <div class="utility-grid-2">
+        <!-- Card A: Melody & Variation Configurator -->
+        <div class="utility-card">
+          <div class="card-kicker" data-i18n="ml.aKicker">A &middot; Parameters</div>
+          <h3 class="card-title" data-i18n="ml.aTitle">Melody settings</h3>
+
+          <div class="field field-block">
+            <label><span data-i18n="ml.strategy">Variation mode</span></label>
+            <div class="chip-row" id="variationModeChips" role="radiogroup">
+              <button class="option-chip selected" data-var-mode="iso_balance_exact" type="button" data-i18n="vm.iso_balance_exact">Match balance</button>
+              <button class="option-chip" data-var-mode="transposed_inverted" type="button" data-i18n="vm.transposed_inverted">Transpose or invert</button>
+              <button class="option-chip" data-var-mode="homometric_z_variation" type="button" data-i18n="vm.homometric_z_variation">Homometric pitch set</button>
+              <button class="option-chip" data-var-mode="balance_morph" type="button" data-i18n="vm.balance_morph">Shift balance</button>
+            </div>
+            <p id="variationModeDesc" class="mode-desc mode-desc-light"></p>
+          </div>
+
+          <div class="control-grid">
+            <div class="field">
+              <label for="melodyContourSelect" data-i18n="ml.contour">Melodic contour</label>
+              <select id="melodyContourSelect">
+                <option value="arch" data-i18n="ct.arch">Arch (golden-section peak)</option>
+                <option value="wave" data-i18n="ct.wave">Wave</option>
+                <option value="call_response" data-i18n="ct.call_response">Call and response</option>
+                <option value="ascending" data-i18n="ct.ascending">Ascending</option>
+                <option value="descending" data-i18n="ct.descending">Descending</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="melodyRhythmSelect" data-i18n="ml.rhythm">Rhythmic texture</label>
+              <select id="melodyRhythmSelect">
+                <option value="lyrical" data-i18n="rh.lyrical">Lyrical</option>
+                <option value="syncopated" data-i18n="rh.syncopated">Syncopated</option>
+                <option value="arpeggiated" data-i18n="rh.arpeggiated">Arpeggiated</option>
+                <option value="ostinato" data-i18n="rh.ostinato">Ostinato</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="leadTimbreSelect" data-i18n="ml.timbre">Lead instrument</label>
+              <select id="leadTimbreSelect">
+                <option value="concert_piano" data-i18n="tb.concert_piano">Concert grand piano</option>
+                <option value="solo_flute" data-i18n="tb.solo_flute">Solo flute (vibrato)</option>
+                <option value="warm_synth_lead" data-i18n="tb.warm_synth_lead">Warm analog lead</option>
+                <option value="celesta_harp" data-i18n="tb.celesta_harp">Celesta and harp</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="melodyBpmInput" data-i18n="ml.bpm">Tempo (BPM)</label>
+              <input type="number" id="melodyBpmInput" value="116" min="50" max="200" step="2" />
+            </div>
+            <div class="field">
+              <label for="melodySeedInput"><span data-i18n="ml.seed">Seed</span>
+                <span class="tip" tabindex="0" data-i18n-attr="data-tip:tip.seed" data-tip="">i</span></label>
+              <div class="input-with-btn">
+                <input type="number" id="melodySeedInput" value="1" min="1" max="9999" />
+                <button id="btnRandomSeed" class="icon-btn icon-btn-light" type="button" data-i18n-attr="title:ml.randomSeed;aria-label:ml.randomSeed" title="Pick random seed">
+                  <svg aria-hidden="true"><use href="#i-dice"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="melodySourceSelect" data-i18n="ml.source">Harmony source</label>
+              <select id="melodySourceSelect">
+                <option value="active_audio" data-i18n="src.active_audio">Active track windows</option>
+                <option value="basket" data-i18n="src.basket">Composition basket</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Shown for "Match balance" and "Transpose or invert" -->
+          <div class="control-grid ctx-group" data-var-modes="iso_balance_exact transposed_inverted">
+            <div class="field">
+              <label for="sliderMelodyShift"><span data-i18n="ml.shift">Transpose</span> <strong id="valMelodyShift">0</strong> <span data-i18n="u.st">st</span></label>
+              <input type="range" id="sliderMelodyShift" min="-11" max="11" step="1" value="0" />
+              <div class="range-ends"><span>-11</span><span>0</span><span>+11</span></div>
+            </div>
+            <div class="field field-check">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkInvertHarmony" />
+                <span data-i18n="ml.invert">Invert pitch classes</span>
+                <span class="tip" tabindex="0" data-i18n-attr="data-tip:tip.invert" data-tip="">i</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Shown only for "Shift balance" -->
+          <div class="ctx-group" data-var-modes="balance_morph">
+            <div class="ctx-head">
+              <span class="field-heading" data-i18n="ml.morphHead">Target balance offsets</span>
+              <button id="btnResetMorph" class="btn-link" type="button" data-i18n="ml.morphReset">Reset</button>
+            </div>
+            <div class="control-grid">
+              <div class="field">
+                <label for="sliderMorphF5"><span class="legend-swatch" style="background:#00F5D4;"></span><span data-i18n="ml.mF5">Consonance (F5)</span> <strong id="valMorphF5">0.00</strong></label>
+                <input type="range" id="sliderMorphF5" min="-0.40" max="0.40" step="0.05" value="0.00" />
+              </div>
+              <div class="field">
+                <label for="sliderMorphF4"><span class="legend-swatch" style="background:#FF4D6D;"></span><span data-i18n="ml.mF4">Octatonic tension (F4)</span> <strong id="valMorphF4">0.00</strong></label>
+                <input type="range" id="sliderMorphF4" min="-0.40" max="0.40" step="0.05" value="0.00" />
+              </div>
+              <div class="field">
+                <label for="sliderMorphF6"><span class="legend-swatch" style="background:#FFB703;"></span><span data-i18n="ml.mF6">Whole-tone color (F6)</span> <strong id="valMorphF6">0.00</strong></label>
+                <input type="range" id="sliderMorphF6" min="-0.40" max="0.40" step="0.05" value="0.00" />
+              </div>
+              <div class="field">
+                <label for="sliderMorphF3"><span class="legend-swatch" style="background:#9B5DE5;"></span><span data-i18n="ml.mF3">Augmented symmetry (F3)</span> <strong id="valMorphF3">0.00</strong></label>
+                <input type="range" id="sliderMorphF3" min="-0.40" max="0.40" step="0.05" value="0.00" />
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-row cta-left">
+            <button id="btnGenerateMelody" class="btn-primary" type="button">
+              <svg aria-hidden="true"><use href="#i-note"/></svg><span data-i18n="ml.generate">Generate melody</span>
+            </button>
+            <button id="btnGenerateBatch" class="btn-secondary-pill" type="button" data-i18n="ml.batch">Generate 3 takes</button>
+          </div>
+          <p class="muted-caption" data-i18n="ml.genHint">Each run increments the seed to produce a fresh melody. Press G anywhere to generate.</p>
+        </div>
+
+        <!-- Card B: Synthesized Audio & Balance Fidelity Verification -->
+        <div class="utility-card">
+          <div class="card-kicker" data-i18n="ml.bKicker">B &middot; Audition and verify</div>
+          <h3 class="card-title" data-i18n="ml.bTitle">Result</h3>
+
+          <div class="fidelity-strip">
+            <div class="metric-box">
+              <div id="metricMelodyFidelity" class="metric-val accent">--</div>
+              <div class="metric-lbl" data-i18n="ml.mFid">Balance fidelity</div>
+            </div>
+            <div class="metric-box">
+              <div id="metricCosineSim" class="metric-val">--</div>
+              <div class="metric-lbl" data-i18n="ml.mCos">Cosine similarity</div>
+            </div>
+            <div class="metric-box">
+              <div id="metricPitchRange" class="metric-val">--</div>
+              <div class="metric-lbl" data-i18n="ml.mRange">Pitch range</div>
+            </div>
+            <div class="metric-box">
+              <div id="metricStepwise" class="metric-val">--</div>
+              <div class="metric-lbl" data-i18n="ml.mStep">Stepwise motion</div>
+            </div>
+          </div>
+
+          <div class="field field-block">
+            <label data-i18n="ml.mix">Audition mix</label>
+            <div class="chip-row" id="mixModeChips" role="radiogroup">
+              <button class="option-chip selected" data-mix-mode="full_arrangement" type="button" data-i18n="mx.full_arrangement">Full arrangement</button>
+              <button class="option-chip" data-mix-mode="melody_solo" type="button" data-i18n="mx.melody_solo">Melody only</button>
+              <button class="option-chip" data-mix-mode="backing_only" type="button" data-i18n="mx.backing_only">Pad and bass</button>
+              <button class="option-chip" data-mix-mode="duet_with_source" type="button" data-i18n="mx.duet_with_source">Duet with original</button>
+            </div>
+          </div>
+
+          <audio id="generatedAudioPlayer" class="audio-studio-player" controls preload="auto"></audio>
+
+          <div class="chip-row download-row">
+            <button id="btnDownloadCompWav" class="btn-primary-compact" type="button">
+              <svg aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="ml.dlWav">WAV 44.1 kHz</span>
+            </button>
+            <button id="btnDownloadCompMidi" class="btn-secondary-pill-compact" type="button" data-i18n="ml.dlMidi">MIDI</button>
+            <button id="btnDownloadCompXml" class="btn-secondary-pill-compact" type="button" data-i18n="ml.dlXml">Lead sheet (MusicXML)</button>
+            <button id="btnDownloadCompJson" class="btn-secondary-pill-compact" type="button" data-i18n="ml.dlJson">Blueprint (JSON)</button>
+          </div>
+
+          <div id="creativeGuideSummary" class="advice-callout"></div>
+
+          <div class="field-heading shelf-heading" data-i18n="ml.shelf">Recent takes</div>
+          <div id="variationShelf" class="variation-shelf"></div>
+        </div>
+      </div>
+
+      <!-- Full-Width Lead Melody Piano Roll & Source vs Generated Fourier Comparison -->
+      <div class="piano-roll-grid">
+        <div class="stage-frame-light stage-flat">
+          <div class="stage-caption-row">
+            <span class="stage-title" data-i18n="pr.title">Piano roll &middot; lead, harmony, and bass</span>
+            <span id="melodyRollStatus" class="stage-hint"></span>
+          </div>
+          <canvas id="canvasMelodyRoll" class="fluid-canvas"></canvas>
+          <div class="legend-strip stage-legend">
+            <span class="legend-dot"><span class="legend-swatch sw-bar" style="background:#2997ff;"></span><span data-i18n="pr.lChord">Lead &middot; chord tone</span></span>
+            <span class="legend-dot"><span class="legend-swatch sw-bar" style="background:#00F5D4;"></span><span data-i18n="pr.lOther">Lead &middot; passing tone</span></span>
+            <span class="legend-dot"><span class="legend-swatch sw-bar" style="background:rgba(41,151,255,0.4);"></span><span data-i18n="pr.lPad">Harmony pad</span></span>
+            <span class="legend-dot"><span class="legend-swatch sw-bar" style="background:#a1a1a6;"></span><span data-i18n="pr.lBass">Bass</span></span>
+            <span class="legend-dot legend-hint" data-i18n="pr.seekHint">Click the roll to seek</span>
+          </div>
+        </div>
+
+        <div class="utility-card">
+          <div class="card-kicker" data-i18n="cmp.kicker">Verification</div>
+          <h3 class="card-title" data-i18n="cmp.title">Source vs. generated F1&ndash;F6</h3>
+          <canvas id="canvasBalanceCompare" class="fluid-canvas"></canvas>
+          <div class="legend-strip legend-on-light">
+            <span class="legend-dot"><span class="legend-swatch sw-bar" style="background:#1d1d1f;"></span><span data-i18n="cmp.src">Source</span></span>
+            <span class="legend-dot"><span class="legend-swatch sw-bar" style="background:#0066cc;"></span><span data-i18n="cmp.mel">Melody</span></span>
+            <span class="legend-dot"><span class="legend-swatch sw-bar" style="background:#8ec5ff;"></span><span data-i18n="cmp.arr">Full arrangement</span></span>
+          </div>
+          <p id="balanceCompareNote" class="muted-caption"></p>
+        </div>
+      </div>
+
+      <!-- Note sheet & arrangement blueprint -->
+      <div class="utility-grid-2 grid-gap-top">
+        <div class="utility-card">
+          <div class="card-kicker" data-i18n="nt.kicker">Notation</div>
+          <h3 class="card-title" data-i18n="nt.title">Lead melody note list</h3>
+          <div class="table-scroll">
+            <table class="apple-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th data-i18n="nt.time">Time (s)</th>
+                  <th data-i18n="nt.pitch">Pitch</th>
+                  <th data-i18n="nt.dur">Duration</th>
+                  <th data-i18n="nt.vel">Velocity</th>
+                  <th data-i18n="nt.role">Role</th>
+                  <th data-i18n="nt.phrase">Phrase</th>
+                </tr>
+              </thead>
+              <tbody id="melodyNotesTableBody"></tbody>
+            </table>
+          </div>
+          <p class="muted-caption table-foot" data-i18n="nt.foot">Click any row to audition that note.</p>
+        </div>
+
+        <div class="utility-card">
+          <div class="card-kicker" data-i18n="bp.kicker">Arrangement and mixing</div>
+          <h3 class="card-title" data-i18n="bp.title">Phrase blueprint and mix levels</h3>
+          <div id="mixingRecipeBox" class="kv-list kv-gap"></div>
+          <div class="table-scroll table-scroll-short">
+            <table class="apple-table">
+              <thead>
+                <tr>
+                  <th data-i18n="bp.win">Window</th>
+                  <th data-i18n="bp.phrase">Phrase</th>
+                  <th data-i18n="bp.chord">Chord</th>
+                  <th data-i18n="bp.scale">Scale and notes</th>
+                  <th>&Delta;H</th>
+                </tr>
+              </thead>
+              <tbody id="blueprintTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       TILE 5 (Light #ffffff): Window Browser, Composition Basket & Export Suite
+       ======================================================================= -->
+  <section id="section-basket" class="tile tile-light">
+    <div class="tile-inner">
+      <div class="tile-header-centered">
+        <p class="eyebrow" data-i18n="bk.eyebrow">Workstation &middot; Collect and export</p>
+        <h2 class="display-lg" data-i18n="bk.title">Window Selection and Export</h2>
+        <p class="lead-copy" data-i18n="bk.lead">
+          Filter windows by harmonic metrics, assemble sequences across recordings, and export
+          directly to your DAW, notation editor, or publication figures.
+        </p>
+      </div>
+
+      <div class="utility-grid-2 stage-gap">
+        <!-- Window browser + filter -->
+        <div class="utility-card">
+          <div class="card-kicker" data-i18n="wb.kicker">Filter windows</div>
+          <h3 class="card-title" data-i18n="wb.title">Window browser</h3>
+          <div class="control-grid-4 filter-grid">
+            <div class="field">
+              <label for="filterMinF5" data-i18n="wb.minF5">Min. F5 consonance</label>
+              <input type="number" id="filterMinF5" min="0" max="1" step="0.05" placeholder="0.00" />
+            </div>
+            <div class="field">
+              <label for="filterMinF4" data-i18n="wb.minF4">Min. F4 tension</label>
+              <input type="number" id="filterMinF4" min="0" max="1" step="0.05" placeholder="0.00" />
+            </div>
+            <div class="field">
+              <label for="filterTonic" data-i18n="wb.tonic">Tonic</label>
+              <select id="filterTonic">
+                <option value="" data-i18n="wb.anyTonic">Any</option>
+                <option>C</option><option>C#</option><option>D</option><option>D#</option><option>E</option><option>F</option>
+                <option>F#</option><option>G</option><option>G#</option><option>A</option><option>A#</option><option>B</option>
+              </select>
+            </div>
+            <div class="field field-check">
+              <label class="checkbox-label">
+                <input type="checkbox" id="filterReliableOnly" />
+                <span data-i18n="wb.reliable">Reliable only</span>
+              </label>
+            </div>
+          </div>
+          <div class="chip-row">
+            <button id="btnApplyFilter" class="btn-primary-compact" type="button" data-i18n="wb.apply">Apply filter</button>
+            <button id="btnResetFilter" class="btn-secondary-pill-compact" type="button" data-i18n="wb.resetBtn">Show all</button>
+            <span id="filterResultSummary" class="muted-caption"></span>
+          </div>
+          <div class="table-scroll table-scroll-tall">
+            <table class="apple-table table-clickable">
+              <thead>
+                <tr>
+                  <th data-i18n="bp.win">Window</th>
+                  <th data-i18n="wb.cTime">Time</th>
+                  <th data-i18n="wb.cKey">Key</th>
+                  <th data-i18n="bp.chord">Chord</th>
+                  <th>F5</th>
+                  <th>F4</th>
+                  <th>&Delta;H</th>
+                  <th data-i18n="wb.cQuality">Quality</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="windowTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Compositional collage basket -->
+        <div class="utility-card">
+          <div class="card-kicker" data-i18n="bs.kicker">Cross-recording sequence</div>
+          <h3 class="card-title" data-i18n="bs.title">Composition basket</h3>
+          <div class="chip-row">
+            <button id="btnPlayBasket" class="btn-primary-compact" type="button">
+              <svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="bs.play">Play sequence</span>
+            </button>
+            <button id="btnComposeFromBasket" class="btn-secondary-pill-compact" type="button" data-i18n="bs.compose">Compose from basket</button>
+            <button id="btnClearBasket" class="btn-link btn-link-danger" type="button" data-i18n="bs.clear">Clear basket</button>
+          </div>
+          <p id="basketSummaryText" class="muted-caption basket-summary"></p>
+          <div id="basketItemsList" class="basket-list"></div>
+        </div>
+      </div>
+
+      <!-- Full Studio Export Suite -->
+      <div class="utility-card">
+        <div class="stage-caption-row export-head">
+          <div>
+            <div class="card-kicker" data-i18n="ex.kicker">DAW, notation, and figures</div>
+            <h3 class="card-title card-title-flush" data-i18n="ex.title">Export analysis</h3>
+          </div>
+          <div class="export-options">
+            <div class="field field-inline">
+              <label for="exportSourceSelect" data-i18n="ex.source">Source</label>
+              <select id="exportSourceSelect">
+                <option value="active_audio" data-i18n="ex.srcActive">Active track windows</option>
+                <option value="basket" data-i18n="ex.srcBasket">Composition basket</option>
+              </select>
+            </div>
+            <div class="field field-inline">
+              <label for="exportBpmInput" data-i18n="ex.bpm">BPM</label>
+              <input type="number" id="exportBpmInput" value="120" min="40" max="260" />
+            </div>
+          </div>
+        </div>
+        <div id="exportGroups" class="export-groups"></div>
+      </div>
+    </div>
+  </section>
+
+  </div>
+
+  <!-- =======================================================================
+       COMPOSER STUDIO (second page of the same app, shown with ?view=compose)
+       Source range -> balance lab -> section plan -> result and AI prompt
+       ======================================================================= -->
+  <div id="composerView" class="view-compose">
+
+  <section id="cmp-hero" class="tile tile-light cmp-hero">
+    <div class="tile-inner">
+      <div class="tile-header-centered">
+        <p class="eyebrow" data-i18n="cmp.eyebrow">Composer Studio &middot; Fourier balance to music</p>
+        <h1 class="hero-display" data-i18n="cmp.title">Compose from a Fourier Balance</h1>
+        <p class="lead-copy" data-i18n="cmp.lead">Take the balance of a recording, or shape one by hand, arrange it in sections, and generate a piece together with a prompt that carries the same constraints to an AI composer.</p>
+      </div>
+      <ol class="quickstart cmp-steps" aria-label="Composer steps" data-i18n-attr="aria-label:cmp.qsAria">
+        <li><a href="#cmp-source"><span class="qs-num">1</span><div><strong data-i18n="cmp.qs1">Choose a source</strong><span data-i18n="cmp.qs1d">Any loaded recording or music file; the whole clip or a range.</span></div></a></li>
+        <li><a href="#cmp-lab"><span class="qs-num">2</span><div><strong data-i18n="cmp.qs2">Shape the balance</strong><span data-i18n="cmp.qs2d">Edit pitch classes or set F1 to F6 targets and hear the result.</span></div></a></li>
+        <li><a href="#cmp-plan"><span class="qs-num">3</span><div><strong data-i18n="cmp.qs3">Plan sections</strong><span data-i18n="cmp.qs3d">Set length, phrase size, contour and rhythm for each section.</span></div></a></li>
+        <li><a href="#cmp-result"><span class="qs-num">4</span><div><strong data-i18n="cmp.qs4">Generate and export</strong><span data-i18n="cmp.qs4d">Play the piece, export MIDI or audio, and copy the AI prompt.</span></div></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Step 1: source recording and range -->
+  <section id="cmp-source" class="tile tile-dark">
+    <div class="tile-inner">
+      <div class="cmp-head">
+        <div>
+          <p class="card-kicker" data-i18n="cmp.step1">Step 1</p>
+          <h2 class="display-md" data-i18n="cmp.srcTitle">Source recording and range</h2>
+        </div>
+        <button type="button" class="btn-secondary-pill-compact" data-goto-view="listen" data-i18n="cmp.backListen">Back to listening</button>
+      </div>
+
+      <div class="cmp-src-row">
+        <span class="cmp-label" data-i18n="cmp.srcAudio">Recording</span>
+        <div id="cmpTrackList" class="chip-row"></div>
+      </div>
+
+      <div class="cmp-range-wrap">
+        <canvas id="cmpRangeCanvas" class="cmp-range-canvas" tabindex="0" role="img" aria-label="Fourier balance over time with the selected range" data-i18n-attr="aria-label:cmp.rangeAria"></canvas>
+        <div id="cmpRangeLegend" class="cmp-legend"></div>
+      </div>
+      <p class="cmp-hint on-dark" data-i18n="cmp.srcHint">Drag on the curves to mark a range. Drop an audio file anywhere to analyze it.</p>
+
+      <div class="cmp-range-controls">
+        <div class="field field-inline">
+          <label for="cmpRangeStart" data-i18n="cmp.rangeStart">Start (s)</label>
+          <input type="number" id="cmpRangeStart" min="0" step="0.1" value="0" />
+        </div>
+        <div class="field field-inline">
+          <label for="cmpRangeEnd" data-i18n="cmp.rangeEnd">End (s)</label>
+          <input type="number" id="cmpRangeEnd" min="0" step="0.1" value="0" />
+        </div>
+        <div class="chip-row">
+          <button type="button" class="option-chip" id="cmpRangeAll" data-i18n="cmp.rangeAll">Whole recording</button>
+          <button type="button" class="option-chip" id="cmpRangeWindow" data-i18n="cmp.rangeWindow">Current window</button>
+          <button type="button" class="option-chip" id="cmpRangeNear" data-i18n="cmp.rangeNear">Around the listening position</button>
+        </div>
+        <button type="button" class="btn-secondary-pill-compact" id="cmpRangePlay"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="cmp.rangePlay">Play range</span></button>
+        <span id="cmpRangeInfo" class="cmp-range-info"></span>
+      </div>
+
+      <div class="cmp-summary">
+        <div class="cmp-summary-main">
+          <div class="cmp-sub" data-i18n="cmp.sumTitle">Mean balance of the range</div>
+          <div id="cmpRangeBars" class="cmp-bars"></div>
+        </div>
+        <dl id="cmpRangeFacts" class="cmp-facts"></dl>
+        <div class="cmp-summary-actions">
+          <button type="button" class="btn-primary-compact" id="cmpAddFollow" data-i18n="cmp.addFollow" data-i18n-attr="title:cmp.addFollowTip">Add section: follow the range</button>
+          <button type="button" class="btn-secondary-pill-compact" id="cmpAddAverage" data-i18n="cmp.addAverage" data-i18n-attr="title:cmp.addAverageTip">Add section: mean of the range</button>
+          <div class="cmp-split">
+            <label for="cmpSplitN" data-i18n="cmp.splitN">Split into</label>
+            <select id="cmpSplitN">
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4" selected>4</option>
+              <option value="6">6</option>
+              <option value="8">8</option>
+            </select>
+            <button type="button" class="btn-secondary-pill-compact" id="cmpAddSplit" data-i18n="cmp.addSplit" data-i18n-attr="title:cmp.addSplitTip">Add split sections</button>
+          </div>
+          <button type="button" class="btn-link on-dark" id="cmpRangeToLab" data-i18n="cmp.toLab" data-i18n-attr="title:cmp.toLabTip">Open in the balance lab</button>
+        </div>
+      </div>
+      <audio id="cmpSrcAudio" preload="none"></audio>
+    </div>
+  </section>
+
+  <!-- Step 2: balance lab -->
+  <section id="cmp-lab" class="tile tile-parchment">
+    <div class="tile-inner">
+      <div class="cmp-head">
+        <div>
+          <p class="card-kicker" data-i18n="cmp.step2">Step 2</p>
+          <h2 class="display-md" data-i18n="cmp.labTitle">Balance lab</h2>
+          <p class="cmp-lead" data-i18n="cmp.labLead">Two directions. Edit the twelve pitch-class weights and read the six balances, or move a balance target and let the solver find weights that reach it. Not every target can be reached; the residual shows how close the solver came.</p>
+        </div>
+      </div>
+
+      <div class="cmp-lab-grid">
+        <!-- Pitch-class side -->
+        <div class="utility-card cmp-lab-card">
+          <div class="cmp-clock-row">
+            <div class="cmp-clock-box">
+              <canvas id="cmpClockCanvas" class="cmp-clock" tabindex="0" role="img" aria-label="Pitch-class weights. Drag a spoke to change a weight." data-i18n-attr="aria-label:cmp.clockAria"></canvas>
+              <p class="cmp-hint" data-i18n="cmp.clockHint">Drag a spoke to set a weight · double-click to clear it</p>
+            </div>
+            <div class="cmp-clock-box">
+              <canvas id="cmpPhasorCanvas" class="cmp-phasor" role="img" aria-label=""></canvas>
+              <p class="cmp-hint" id="cmpPhasorHint"></p>
+            </div>
+          </div>
+          <div id="cmpPcKeys" class="cmp-pc-keys" role="group" aria-label="Pitch classes" data-i18n-attr="aria-label:cmp.pcKeysAria"></div>
+          <div class="chip-row cmp-transform" data-i18n-attr="title:cmp.rotTip">
+            <button type="button" class="option-chip" data-lab-op="down" data-i18n="cmp.rotDown">−1 semitone</button>
+            <button type="button" class="option-chip" data-lab-op="up" data-i18n="cmp.rotUp">+1 semitone</button>
+            <button type="button" class="option-chip" data-lab-op="fifth" data-i18n="cmp.rotFifth">+ fifth</button>
+            <button type="button" class="option-chip" data-lab-op="invert" data-i18n="cmp.invert">Invert</button>
+            <button type="button" class="option-chip" data-lab-op="even" data-i18n="cmp.even">All equal</button>
+          </div>
+          <p class="cmp-hint" data-i18n="cmp.rotTip">Transposition and inversion move the phases only; the six magnitudes stay the same</p>
+          <div class="cmp-sub" data-i18n="cmp.presets">Starting points</div>
+          <div id="cmpPresets" class="chip-row"></div>
+        </div>
+
+        <!-- Balance side -->
+        <div class="utility-card cmp-lab-card">
+          <div id="cmpBalRows" class="cmp-bal-rows"></div>
+          <p id="cmpResidual" class="cmp-residual" role="status"></p>
+
+          <div class="cmp-sub" data-i18n="cmp.readTitle">Reading</div>
+          <dl id="cmpReadout" class="cmp-readout"></dl>
+
+          <div class="cmp-sub" data-i18n="cmp.blendTitle">Combine two states</div>
+          <div class="cmp-blend">
+            <button type="button" class="option-chip" id="cmpStoreA" data-i18n="cmp.storeA">Store as A</button>
+            <input type="range" id="cmpBlend" min="0" max="100" value="50" step="1" disabled aria-label="Mix between state A and state B" data-i18n-attr="aria-label:cmp.blendAria" />
+            <button type="button" class="option-chip" id="cmpStoreB" data-i18n="cmp.storeB">Store as B</button>
+          </div>
+          <p class="cmp-hint" data-i18n="cmp.blendHint">Store two states, then mix their weights. The balance of a mix is not the mix of the balances; read it on the left.</p>
+
+          <div class="cmp-lab-actions">
+            <button type="button" class="btn-secondary-pill-compact" id="cmpPlayChord"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="cmp.playChord">Chord</span></button>
+            <button type="button" class="btn-secondary-pill-compact" id="cmpPlayArp"><svg aria-hidden="true"><use href="#i-note"/></svg><span data-i18n="cmp.playArp">Arpeggio</span></button>
+            <label class="cmp-check"><input type="checkbox" id="cmpAutoAudition" /> <span data-i18n="cmp.autoAudition">Play on change</span></label>
+            <button type="button" class="btn-primary-compact" id="cmpLabAdd" data-i18n-attr="title:cmp.labAddTip"><span id="cmpLabAddText" data-i18n="cmp.labAdd">Add as a section</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3: section plan -->
+  <section id="cmp-plan" class="tile tile-light">
+    <div class="tile-inner">
+      <div class="cmp-head">
+        <div>
+          <p class="card-kicker" data-i18n="cmp.step3">Step 3</p>
+          <h2 class="display-md" data-i18n="cmp.planTitle">Section plan</h2>
+          <p class="cmp-lead" data-i18n="cmp.planLead">Each section is composed with its own settings and placed after the previous one. The same plan and seed always give the same piece.</p>
+        </div>
+      </div>
+
+      <div class="cmp-global">
+        <div class="field">
+          <label for="cmpBpm" data-i18n="cmp.bpm">Tempo (BPM)</label>
+          <input type="number" id="cmpBpm" min="40" max="220" step="2" value="100" />
+        </div>
+        <div class="field">
+          <label for="cmpSeed" data-i18n="cmp.seed">Seed</label>
+          <div class="cmp-seed">
+            <input type="number" id="cmpSeed" min="0" max="999999" step="1" value="1" />
+            <button type="button" class="icon-btn icon-btn-light" id="cmpSeedDice" data-i18n-attr="title:cmp.seedDice;aria-label:cmp.seedDice" title="New seed"><svg aria-hidden="true"><use href="#i-dice"/></svg></button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cmpTimbre" data-i18n="cmp.timbre">Lead instrument</label>
+          <select id="cmpTimbre">
+            <option value="concert_piano" data-i18n="tb.concert_piano">Concert grand piano</option>
+            <option value="solo_flute" data-i18n="tb.solo_flute">Solo flute (vibrato)</option>
+            <option value="warm_synth_lead" data-i18n="tb.warm_synth_lead">Warm analog lead</option>
+            <option value="celesta_harp" data-i18n="tb.celesta_harp">Celesta and harp</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cmpFitSec" data-i18n="cmp.fit">Fit to (s)</label>
+          <div class="cmp-seed">
+            <input type="number" id="cmpFitSec" min="4" max="600" step="1" value="60" />
+            <button type="button" class="btn-secondary-pill-compact" id="cmpFitBtn" data-i18n="cmp.fitBtn" data-i18n-attr="title:cmp.fitTip">Scale sections</button>
+          </div>
+        </div>
+        <div class="cmp-total">
+          <span class="cmp-label" data-i18n="cmp.total">Total length</span>
+          <strong id="cmpTotal">–</strong>
+        </div>
+      </div>
+
+      <details class="cmp-harmony" id="cmpHarmony">
+        <summary>
+          <span data-i18n="cmp.ch.title">Chord progression</span>
+          <span class="cmp-harmony-state" id="cmpChState">Off</span>
+        </summary>
+        <div class="cmp-harmony-body">
+          <p class="cmp-hint" data-i18n="cmp.ch.lead">Optional. A Markov model chooses one chord per phrase: every chord has to fit the phrase's Fourier balance target, and every change follows a table of chord transitions. The balance targets themselves stay as they are.</p>
+          <div class="cmp-harmony-grid">
+            <div class="cmp-harmony-controls">
+              <div class="field">
+                <label for="cmpChModel" data-i18n="cmp.ch.model">Transition table</label>
+                <select id="cmpChModel"></select>
+              </div>
+              <div class="field" data-ch-on>
+                <label for="cmpChDecode" data-i18n="cmp.ch.decode">Choice of chords</label>
+                <select id="cmpChDecode">
+                  <option value="sample" data-i18n="cmp.ch.d.sample">Random draw (follows the seed)</option>
+                  <option value="best" data-i18n="cmp.ch.d.best">Most probable progression</option>
+                </select>
+              </div>
+              <div class="field" data-ch-on>
+                <label for="cmpChWeight" data-i18n-attr="title:cmp.ch.weightTip"><span data-i18n="cmp.ch.weight">Weight of the table</span> <output id="cmpChWeightOut">1.0</output></label>
+                <input type="range" id="cmpChWeight" min="0" max="3" step="0.1" value="1" />
+              </div>
+              <div class="field" data-ch-on>
+                <label for="cmpChHold" data-i18n-attr="title:cmp.ch.holdTip"><span data-i18n="cmp.ch.hold">Keep the chord</span> <output id="cmpChHoldOut">20%</output></label>
+                <input type="range" id="cmpChHold" min="0" max="0.9" step="0.05" value="0.2" />
+              </div>
+              <div class="field" data-ch-rule>
+                <label for="cmpChDom" data-i18n-attr="title:cmp.ch.domTip"><span data-i18n="cmp.ch.dom">Dominant motions</span> <output id="cmpChDomOut">80%</output></label>
+                <input type="range" id="cmpChDom" min="0" max="1" step="0.05" value="0.8" />
+              </div>
+              <div class="field" data-ch-rule>
+                <label for="cmpChSub" data-i18n-attr="title:cmp.ch.subTip"><span data-i18n="cmp.ch.sub">Substitutes</span> <output id="cmpChSubOut">30%</output></label>
+                <input type="range" id="cmpChSub" min="0" max="1" step="0.05" value="0.3" />
+              </div>
+              <p class="cmp-hint cmp-harmony-wide" id="cmpChBestNote" data-i18n="cmp.ch.bestNote" hidden>The most probable progression keeps one chord through a section whose target does not change, unless “Keep the chord” is near zero.</p>
+              <div class="cmp-harmony-learn cmp-harmony-wide">
+                <button type="button" class="btn-secondary-pill-compact" id="cmpChLearn" data-i18n="cmp.ch.learn" data-i18n-attr="title:cmp.ch.learnTip">Learn from MIDI…</button>
+                <label class="cmp-harmony-seg"><span data-i18n="cmp.ch.seg">Read a chord every</span>
+                  <select id="cmpChSeg"></select>
+                </label>
+                <input type="file" id="cmpChFiles" accept=".mid,.midi,.json,audio/midi,application/json" multiple hidden />
+              </div>
+              <ul class="cmp-harmony-models cmp-harmony-wide" id="cmpChModels"></ul>
+              <p class="cmp-hint cmp-harmony-wide" data-i18n="cmp.ch.learnHint">Chords are read from the notes of each segment with the triad templates of the audio analysis, and transitions are pooled over the twelve transpositions. Load a few pieces here. For a large corpus, run python -m tethys_harmony_studio.engine.chord_markov where the corpus is stored and load the .json it writes.</p>
+            </div>
+            <div class="cmp-harmony-table" id="cmpChTable" hidden>
+              <div class="cmp-harmony-from">
+                <span class="cmp-label" data-i18n="cmp.ch.after">Next root motion after a</span>
+                <select id="cmpChFrom" aria-label="Chord quality">
+                  <option value="major" data-i18n="cmp.ch.q.major">major triad</option>
+                  <option value="minor" data-i18n="cmp.ch.q.minor">minor triad</option>
+                </select>
+              </div>
+              <div id="cmpChBars" class="cmp-harmony-bars"></div>
+              <p class="cmp-hint" data-i18n="cmp.ch.legend">Dark: the next chord is major · light: minor. Example roots start from C.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div id="cmpTimeline" class="cmp-timeline" role="list" aria-label="Section timeline" data-i18n-attr="aria-label:cmp.timelineAria"></div>
+
+      <div id="cmpPlanEmpty" class="cmp-empty">
+        <p data-i18n="cmp.planEmpty">No sections yet. Add one from the source range or the balance lab, or start from a template.</p>
+        <div class="chip-row">
+          <button type="button" class="option-chip" data-template="whole" data-i18n="cmp.quickWhole">One section from the whole recording</button>
+          <button type="button" class="option-chip" data-template="aba" data-i18n="cmp.quickABA">A–B–A: range, lab state, range</button>
+          <button type="button" class="option-chip" data-template="arc" data-i18n="cmp.quickArc">Four-part arc from the range</button>
+        </div>
+      </div>
+
+      <div id="cmpSections" class="cmp-sections"></div>
+
+      <div class="cmp-generate">
+        <button type="button" class="btn-primary" id="cmpGenerate"><span data-i18n="cmp.generate">Generate the piece</span></button>
+        <button type="button" class="btn-link btn-link-danger" id="cmpClear" data-i18n="cmp.clear">Clear plan</button>
+        <span class="cmp-hint" data-i18n="cmp.genHint">Generation takes about a second per two minutes of music.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 4: result -->
+  <section id="cmp-result" class="tile tile-dark-2">
+    <div class="tile-inner">
+      <div class="cmp-head">
+        <div>
+          <p class="card-kicker" data-i18n="cmp.step4">Step 4</p>
+          <h2 class="display-md" data-i18n="cmp.resTitle">Result and AI prompt</h2>
+        </div>
+      </div>
+
+      <p id="cmpResEmpty" class="cmp-empty on-dark" data-i18n="cmp.resEmpty">Nothing generated yet. Build a section plan above and press “Generate the piece”.</p>
+
+      <div id="cmpResBody" hidden>
+        <p id="cmpResStale" class="cmp-stale" hidden data-i18n="cmp.resStale">The plan changed after this piece was generated.</p>
+        <div id="cmpResStats" class="stat-strip"></div>
+        <div id="cmpChordPlan" class="cmp-chplan" hidden></div>
+
+        <div class="cmp-player">
+          <button type="button" class="btn-icon-circular btn-icon-play" id="cmpPlay" data-i18n-attr="aria-label:cmp.play" aria-label="Play"><svg aria-hidden="true"><use id="cmpPlayIcon" href="#i-play"/></svg></button>
+          <input type="range" id="cmpSeek" min="0" max="1000" value="0" step="1" aria-label="Seek" />
+          <span id="cmpClock" class="cmp-clock-text">0:00 / 0:00</span>
+          <div class="ab-switch cmp-mix" role="group" aria-label="Mix" data-i18n-attr="aria-label:cmp.mixAria">
+            <button type="button" data-cmp-mix="full_arrangement" class="is-active" aria-pressed="true" data-i18n="cmp.mix.full_arrangement">Full arrangement</button>
+            <button type="button" data-cmp-mix="melody_solo" aria-pressed="false" data-i18n="cmp.mix.melody_solo">Melody only</button>
+            <button type="button" data-cmp-mix="backing_only" aria-pressed="false" data-i18n="cmp.mix.backing_only">Accompaniment only</button>
+          </div>
+        </div>
+
+        <canvas id="cmpRollCanvas" class="cmp-roll" role="img" aria-label="Piano roll of the generated piece. Click to seek." data-i18n-attr="aria-label:cmp.rollAria"></canvas>
+        <p class="cmp-hint on-dark" data-i18n="cmp.rollHint">Click the roll to seek · coloured bands are sections · the lower strip shows target (line) and achieved (bars) F5 and F4</p>
+
+        <div class="cmp-table-wrap">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th data-i18n="cmp.tb.section">Section</th>
+                <th data-i18n="cmp.tb.time">Time</th>
+                <th data-i18n="cmp.tb.source">Source</th>
+                <th data-i18n="cmp.tb.target">Target F4 / F5 / ΔH</th>
+                <th data-i18n="cmp.tb.got">Melody F4 / F5</th>
+                <th data-i18n="cmp.tb.fid">Fidelity</th>
+                <th data-i18n="cmp.tb.keys">Keys</th>
+                <th data-i18n="cmp.tb.chords">Chords</th>
+              </tr>
+            </thead>
+            <tbody id="cmpResTable"></tbody>
+          </table>
+        </div>
+
+        <div class="cmp-exports">
+          <span class="cmp-label" data-i18n="cmp.exports">Export</span>
+          <div id="cmpExports" class="chip-row"></div>
+        </div>
+        <audio id="cmpAudio" preload="none"></audio>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI prompt builder -->
+  <section id="cmp-prompt" class="tile tile-parchment">
+    <div class="tile-inner">
+      <div class="cmp-head">
+        <div>
+          <h2 class="display-md" data-i18n="cmp.pr.title">Prompt for an AI composer</h2>
+          <p class="cmp-lead" data-i18n="cmp.pr.lead">The prompt states the Fourier balance principle, the targets of every section and, if you wish, the generated melody as a reference, so that another model can compose under the same constraints.</p>
+        </div>
+      </div>
+      <div class="cmp-prompt-grid">
+        <div class="utility-card cmp-prompt-opts">
+          <div class="field">
+            <label for="cmpPrPurpose" data-i18n="cmp.pr.purpose">Written for</label>
+            <select id="cmpPrPurpose">
+              <option value="symbolic" data-i18n="cmp.pr.p.symbolic">A language model that writes notes (ABC, MIDI, score)</option>
+              <option value="audio" data-i18n="cmp.pr.p.audio">A text-to-music model (audio)</option>
+              <option value="brief" data-i18n="cmp.pr.p.brief">A human composer (brief)</option>
+            </select>
+          </div>
+          <div class="control-grid">
+            <div class="field">
+              <label for="cmpPrDetail" data-i18n="cmp.pr.detail">Detail</label>
+              <select id="cmpPrDetail">
+                <option value="concise" data-i18n="cmp.pr.d.concise">Concise</option>
+                <option value="standard" selected data-i18n="cmp.pr.d.standard">Standard</option>
+                <option value="full" data-i18n="cmp.pr.d.full">Full</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cmpPrLang" data-i18n="cmp.pr.lang">Prompt language</label>
+              <select id="cmpPrLang">
+                <option value="en">English</option>
+                <option value="zh">中文</option>
+              </select>
+            </div>
+          </div>
+          <div class="cmp-sub" data-i18n="cmp.pr.include">Include</div>
+          <div id="cmpPrInclude" class="cmp-checks">
+            <label class="cmp-check"><input type="checkbox" data-pr-inc="principle" checked /> <span data-i18n="cmp.pr.o.principle">Principle</span></label>
+            <label class="cmp-check"><input type="checkbox" data-pr-inc="targets" checked /> <span data-i18n="cmp.pr.o.targets">Section targets</span></label>
+            <label class="cmp-check"><input type="checkbox" data-pr-inc="weights" checked /> <span data-i18n="cmp.pr.o.weights">Pitch-class weights</span></label>
+            <label class="cmp-check"><input type="checkbox" data-pr-inc="chords" checked /> <span data-i18n="cmp.pr.o.chords">Chords and scales</span></label>
+            <label class="cmp-check"><input type="checkbox" data-pr-inc="melody" checked /> <span data-i18n="cmp.pr.o.melody">Melody reference</span></label>
+            <label class="cmp-check"><input type="checkbox" data-pr-inc="check" checked /> <span data-i18n="cmp.pr.o.check">Self-check recipe</span></label>
+          </div>
+          <p id="cmpPrAudioNote" class="cmp-hint" hidden data-i18n="cmp.pr.audioNote">Text-to-music models do not follow numeric targets. This version describes key, scale and character in words; treat the result as an approximation and check it by analyzing the audio on the Listening page.</p>
+          <div class="cmp-lab-actions">
+            <button type="button" class="btn-primary-compact" id="cmpPrCopy" data-i18n="cmp.pr.copy">Copy prompt</button>
+            <button type="button" class="btn-secondary-pill-compact" id="cmpPrDownload" data-i18n="cmp.pr.download">Download .txt</button>
+            <span id="cmpPrCount" class="cmp-hint"></span>
+          </div>
+        </div>
+        <textarea id="cmpPrText" class="cmp-prompt-text" readonly spellcheck="false" aria-label="Generated prompt" data-i18n-attr="aria-label:cmp.pr.textAria;placeholder:cmp.resEmpty"></textarea>
+      </div>
+    </div>
+  </section>
+
+  </div>
+
+  <!-- =======================================================================
+       TILE 6 (Parchment #f5f5f7): Concept Guide, Glossary & References
+       ======================================================================= -->
+  <section id="section-guide" class="tile tile-parchment">
+    <div class="tile-inner">
+      <div class="tile-header-centered">
+        <p class="eyebrow" data-i18n="gd.eyebrow">Guide</p>
+        <h2 class="display-lg" data-i18n="gd.title">Core Terms and Metrics</h2>
+        <p class="lead-copy" data-i18n="gd.lead">Concise definitions of the acoustic and music-theory metrics displayed on this page.</p>
+      </div>
+      <div id="glossaryGrid" class="glossary-grid"></div>
+    </div>
+  </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="apple-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-heading" data-i18n="ft.sciHead">References</div>
+        <p class="footer-fine">
+          Quinn (2006) General Equal-Tempered Harmony &middot; Amiot (2016) Music Through Fourier Space &middot;
+          Lewin (2001) Special Cases of the Interval Function &middot; Harte et al. (2006) Harmonic Change Detection &middot;
+          Cohn (1998) Neo-Riemannian Theory &middot; Forte (1973) The Structure of Atonal Music &middot;
+          Huron (2006) Sweet Anticipation &middot; Schroeder (1962) Artificial Reverberation.
+        </p>
+      </div>
+      <div>
+        <div class="footer-heading" data-i18n="ft.keysHead">Shortcuts</div>
+        <p class="footer-fine">
+          <button id="btnFooterHelp" class="btn-link" type="button" data-i18n="ft.keysOpen">View all shortcuts (press ?)</button>
+        </p>
+      </div>
+      <div>
+        <div class="footer-heading" data-i18n="ft.envHead">Runtime</div>
+        <p id="footerEnvInfo" class="footer-fine">--</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Hidden HTML5 player for the source audio -->
+  <audio id="htmlAudioPlayer" preload="auto"></audio>
+
+  <!-- Persistent Frosted Bottom Transport Bar -->
+  <div class="floating-sticky-bar" role="region" data-i18n-attr="aria-label:tr.aria" aria-label="Playback">
+    <div class="sticky-bar-inner">
+      <div class="sticky-controls">
+        <button id="btnPrevWin" class="btn-icon-circular btn-icon-sm" type="button" data-i18n-attr="title:tr.prev;aria-label:tr.prev" title="Previous window">
+          <svg aria-hidden="true"><use href="#i-prev"/></svg>
+        </button>
+        <button id="btnPlayPause" class="btn-icon-circular btn-icon-play" type="button" data-i18n-attr="title:tr.play;aria-label:tr.play" title="Play / pause">
+          <svg aria-hidden="true"><use id="playPauseIcon" href="#i-play"/></svg>
+        </button>
+        <button id="btnNextWin" class="btn-icon-circular btn-icon-sm" type="button" data-i18n-attr="title:tr.next;aria-label:tr.next" title="Next window">
+          <svg aria-hidden="true"><use href="#i-next"/></svg>
+        </button>
+        <button id="btnLoopToggle" class="btn-icon-circular btn-icon-sm" type="button" aria-pressed="false" data-i18n-attr="title:tr.loop;aria-label:tr.loop" title="Loop the selected window">
+          <svg aria-hidden="true"><use href="#i-loop"/></svg>
+        </button>
+      </div>
+
+      <div class="sticky-seek">
+        <span id="clockDisplay" class="sticky-clock">00:00.0</span>
+        <input type="range" id="seekSlider" min="0" max="1" step="0.01" value="0" data-i18n-attr="aria-label:tr.seek" aria-label="Seek" />
+        <span id="clockDuration" class="sticky-clock sticky-clock-muted">00:00.0</span>
+      </div>
+
+      <div class="sticky-info" id="stickyActiveSummary"></div>
+
+      <div class="sticky-controls">
+        <button id="btnSyncSynth" class="toggle-pill" type="button" aria-pressed="false" data-i18n-attr="title:tr.syncTip" title="">
+          <span class="toggle-dot"></span><span data-i18n="tr.sync">Chord sync</span>
+        </button>
+        <button id="btnStickyNewVar" class="btn-primary-compact" type="button" data-i18n-attr="title:tr.newVarTip" title="">
+          <svg aria-hidden="true"><use href="#i-note"/></svg><span data-i18n="tr.newVar">New melody</span>
+        </button>
+        <button id="btnOpenExport" class="btn-secondary-pill-compact" type="button" data-i18n="tr.export">Export</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Export Modal -->
+  <div id="exportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="exportModalTitle" class="card-title card-title-flush" data-i18n="em.title">Quick export</h3>
+        <button class="icon-btn icon-btn-light" type="button" data-close-modal data-i18n-attr="aria-label:c.close" aria-label="Close">
+          <svg aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <div class="field-heading" data-i18n="em.genHead">Generated melody</div>
+      <div class="export-grid export-grid-2">
+        <button class="export-tile" id="btnModalCompWav" type="button"><strong data-i18n="em.wav">Arrangement audio</strong><span>44.1 kHz .wav</span></button>
+        <button class="export-tile" id="btnModalCompMidi" type="button"><strong data-i18n="em.midi">Melody, chords, and bass</strong><span>.mid</span></button>
+      </div>
+      <div class="field-heading" data-i18n="em.anaHead">Active track analysis</div>
+      <div class="export-grid export-grid-2">
+        <button class="export-tile" data-export="midi" type="button"><strong data-i18n="ex.midi">Multi-track MIDI with CC</strong><span>.mid</span></button>
+        <button class="export-tile" data-export="musicxml" type="button"><strong data-i18n="ex.musicxml">MusicXML score</strong><span>.musicxml</span></button>
+        <button class="export-tile" data-export="excel" type="button"><strong data-i18n="ex.excel">Cue sheet workbook</strong><span>.xlsx</span></button>
+        <button class="export-tile" data-export="stems_zip" type="button"><strong data-i18n="ex.stems_zip">Window audio slices</strong><span>.zip</span></button>
+        <button class="export-tile" data-export="reaper_csv" type="button"><strong data-i18n="ex.reaper_csv">Reaper regions</strong><span>.csv</span></button>
+        <button class="export-tile" data-export="figure_png" type="button"><strong data-i18n="ex.figure_png">Publication figure</strong><span>300 dpi .png</span></button>
+      </div>
+      <p class="muted-caption modal-foot" data-i18n="em.more">Additional formats appear in the Collect and Export section.</p>
+    </div>
+  </div>
+
+  <!-- Shortcuts & Help Modal -->
+  <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="helpModalTitle" class="card-title card-title-flush" data-i18n="hp.title">Shortcuts and gestures</h3>
+        <button class="icon-btn icon-btn-light" type="button" data-close-modal data-i18n-attr="aria-label:c.close" aria-label="Close">
+          <svg aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <div class="help-grid">
+        <div>
+          <div class="field-heading" data-i18n="hp.kbd">Keyboard</div>
+          <dl class="shortcut-list">
+            <div><dt><kbd>Space</kbd></dt><dd data-i18n="hp.space">Play or pause original audio</dd></div>
+            <div><dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd data-i18n="hp.arrows">Previous or next window</dd></div>
+            <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd data-i18n="hp.keys123">Switch among original audio, chord overlay, and rebuilt melody or duet</dd></div>
+            <div><dt><kbd>L</kbd></dt><dd data-i18n="hp.l">Loop selected window</dd></div>
+            <div><dt><kbd>C</kbd></dt><dd data-i18n="hp.c">Audition selected window chord</dd></div>
+            <div><dt><kbd>G</kbd></dt><dd data-i18n="hp.g">Generate a new melody</dd></div>
+            <div><dt><kbd>S</kbd></dt><dd data-i18n="hp.s">Toggle chord sync</dd></div>
+            <div><dt><kbd>B</kbd></dt><dd data-i18n="hp.b">Add selected window to basket</dd></div>
+            <div><dt><kbd>E</kbd></dt><dd data-i18n="hp.e">Open quick export</dd></div>
+            <div><dt><kbd>?</kbd></dt><dd data-i18n="hp.q">Show this help dialog</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd data-i18n="hp.esc">Close active dialog</dd></div>
+          </dl>
+        </div>
+        <div>
+          <div class="field-heading" data-i18n="hp.mouse">Mouse</div>
+          <dl class="shortcut-list">
+            <div><dt data-i18n="g.click">Click</dt><dd data-i18n="hp.mClick">Select a window and seek in Views 1&ndash;3</dd></div>
+            <div><dt data-i18n="g.drag">Drag</dt><dd data-i18n="hp.mDrag">Define a custom interval on the waveform</dd></div>
+            <div><dt data-i18n="g.dbl">Double-click</dt><dd data-i18n="hp.mDbl">Loop the clicked window on the waveform</dd></div>
+            <div><dt data-i18n="hp.hover">Hover</dt><dd data-i18n="hp.mHover">Inspect window metrics along any timeline</dd></div>
+          </dl>
+          <div class="field-heading" data-i18n="hp.lang">Language</div>
+          <p class="muted-caption" data-i18n="hp.langText">Switch between 中文 and English at the top right. Your selection is saved locally.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Whole-page drop overlay, canvas hover tooltip and toast stack -->
+  <div id="dropOverlay" class="drop-overlay hidden"><div class="drop-overlay-card" data-i18n="hero.dropOverlay">Drop file to analyze</div></div>
+  <div id="hoverTip" class="hover-tip hidden" role="tooltip"></div>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/static/i18n.js?v=20261210h"></script>
+  <script src="/static/composer_i18n.js?v=20261210h"></script>
+  <script src="/static/studio_views.js?v=20261210h"></script>
+  <script src="/static/studio.js?v=20261210h"></script>
+  <script src="/static/composer_prompt.js?v=20261210h"></script>
+  <script src="/static/composer_chords.js?v=20261210h"></script>
+  <script src="/static/composer.js?v=20261210h"></script>
+</body>
+</html>

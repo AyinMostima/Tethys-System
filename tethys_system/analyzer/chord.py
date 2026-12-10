@@ -449,7 +449,7 @@ class ChordAnalyzer(BaseAnalyzer):
         # Build config from analyzer settings
         stft_cfg = getattr(self.config.analyzer.chord, "stft", None)
         n_fft = int(getattr(stft_cfg, "n_fft", 4096)) if stft_cfg else 4096
-        hop_length = int(getattr(stft_cfg, "hop_length", 2048)) if stft_cfg else 2048
+        hop_length = int(getattr(stft_cfg, "hop_length", 512)) if stft_cfg else 512
         win_length = int(getattr(stft_cfg, "win_length", n_fft)) if stft_cfg else n_fft
         window = str(getattr(stft_cfg, "window", "hann")) if stft_cfg else "hann"
         center = bool(getattr(stft_cfg, "center", True)) if stft_cfg else True
@@ -504,7 +504,9 @@ class ChordAnalyzer(BaseAnalyzer):
         else:
             enable_smoothing = getattr(smoothing_config, "enabled", True)
             smoothing_method = getattr(smoothing_config, "method", "median")
-            smoothing_window = int(getattr(smoothing_config, "window", 5))
+            # 43 frames ~ 1.0 s at hop=512/sr=22050 (Muller 2021, FMP Ch.5),
+            # matching every shipped config.
+            smoothing_window = int(getattr(smoothing_config, "window", 43))
             enable_bridging = getattr(smoothing_config, "enable_gap_bridging", True)
         
         # Pitch tracking config (for pitch output only, not for smoothing)
@@ -633,7 +635,10 @@ class ChordAnalyzer(BaseAnalyzer):
         
         # Template configuration
         template_config = getattr(chord_config, 'template', None)
-        harmonic_decay = getattr(template_config, 'harmonic_decay', 0.9) if template_config else 0.9
+        # 0.6 per Oudre et al. (2009); the shipped configs all use it. The old
+        # 0.9 fallback meant a misspelled template block changed the chord
+        # templates without any notice.
+        harmonic_decay = getattr(template_config, 'harmonic_decay', 0.6) if template_config else 0.6
         include_nonchord = getattr(template_config, 'include_nonchord', False) if template_config else False
         
         chord_templates = generate_chord_templates(a=harmonic_decay, nonchord=include_nonchord)

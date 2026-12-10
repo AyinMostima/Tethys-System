@@ -162,16 +162,11 @@ class BirdNetAnalyzer(BaseAnalyzer):
             return pd.DataFrame(results)
             
         except Exception as e:
-            print(f"Error in BirdNET analysis: {e}")
-            # Return empty results with config-aware column count
-            empty_results = {}
-            try:
-                _bcfg = _cfg_get('analyzer.birdnet', None)
-                _params = _node_get(_bcfg, 'parameters', None)
-                max_detections = int(_node_get(_params, 'max_detections', 5))
-            except Exception:
-                max_detections = 5
-            for i in range(1, max_detections + 1):
-                empty_results[f'bird_{i}'] = [None]
-                empty_results[f'confidence_{i}'] = [None]
-            return pd.DataFrame(empty_results)
+            # An all-None frame is exactly what a recording with no detections
+            # produces, so swallowing the error here made a failed model load
+            # look like "no birds present" -- an entire batch would be counted
+            # as zero species richness. Propagate instead; the orchestrator
+            # records the file in the failed checkpoint.
+            raise RuntimeError(
+                f"BirdNET analysis failed for {self.audio_path}: {e}"
+            ) from e

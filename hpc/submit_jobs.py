@@ -25,7 +25,7 @@ import subprocess
 import glob
 
 # ===== Settings =====
-BASE_DIR = "/lustre/home/acct-yinshan/yinshan"
+BASE_DIR = "/path/to/hpc_workspace"
 TARGET_FOLDER = "voice2025"
 
 # Run mode: "both" | "prod" | "sens"
